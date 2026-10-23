@@ -101,7 +101,7 @@ public static class Stage0SceneSetup
                 if (group == null) group = go;
                 continue;
             }
-            if (go.name == GeneratedRootName) continue;
+            if (go.name == GeneratedRootName || go.name == Stage1SceneSetup.GeneratedRootName) continue;
             if (go.GetComponent<Camera>() != null || go.GetComponent<Light>() != null) continue;
             targets.Add(go);
         }
@@ -242,7 +242,7 @@ public static class Stage0SceneSetup
         qv.SnapToTarget();
     }
 
-    static GameObject CreateBox(string name, Transform parent, Vector3 localPos, Vector3 scale, Material mat, bool keepCollider)
+    internal static GameObject CreateBox(string name, Transform parent, Vector3 localPos, Vector3 scale, Material mat, bool keepCollider)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
@@ -268,13 +268,13 @@ public static class Stage0SceneSetup
     }
 
     /// <summary>임시 머티리얼 에셋. 이미 있으면 그대로 써서 사용자가 바꾼 색을 유지한다.</summary>
-    static Material GetOrCreateMaterial(string name, Color color)
+    internal static Material GetOrCreateMaterial(string name, Color color, string folder = MaterialFolder)
     {
-        string path = $"{MaterialFolder}/{name}.mat";
+        string path = $"{folder}/{name}.mat";
         Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat != null) return mat;
 
-        EnsureFolder(MaterialFolder);
+        EnsureFolder(folder);
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         mat = new Material(shader);
@@ -284,7 +284,7 @@ public static class Stage0SceneSetup
         return mat;
     }
 
-    static void EnsureFolder(string path)
+    internal static void EnsureFolder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;
         string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');

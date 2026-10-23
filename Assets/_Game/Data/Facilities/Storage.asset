@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a43018b2375c774b8c1eb0a89133ac4, type: 3}
+  m_Name: Storage
+  m_EditorClassIdentifier: Assembly-CSharp::FacilityData
+  type: 2
+  displayName: "\uCC3D\uACE0"
+  size: {x: 4, y: 3, z: 3}
+  material: {fileID: 2100000, guid: 15470dc468cf663479c96a9385ee575e, type: 2}
+  prefab: {fileID: 0}
