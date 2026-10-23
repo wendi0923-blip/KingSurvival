@@ -1,15 +1,18 @@
 using UnityEngine;
 
 /// <summary>
-/// 업그레이드 칸. 낮 + 영주가 칸 안 + 목재 보유 시 투입 간격마다 1개씩 받는다.
-/// 다 채우면 결과 시설을 짓고, 칸을 숨기고, 다음 칸을 연다. 위치는 이 오브젝트의 Transform.
+/// 업그레이드 칸. 낮 + 영주가 칸 안이면 투입 간격마다 1개씩 받는다. 등짐에서 먼저 쓰고, 모자라면 창고에서 뺀다.
+/// 다 채우면 결과(시설 건설 / 창고 확장)를 적용하고, 칸을 숨기고, 다음 칸을 연다. 위치는 이 오브젝트의 Transform.
 /// </summary>
 public class UpgradeCell : MonoBehaviour
 {
     [Header("칸 데이터")]
-    [SerializeField] private ResourceType requiredResource = ResourceType.Wood;
+    [SerializeField] private ResourceType requiredResource = ResourceType.Bamboo;
     [SerializeField] private int requiredAmount = 10;
+    [Tooltip("완료 시 지을 시설. 비우면 짓지 않음")]
     [SerializeField] private FacilityData resultFacility;
+    [Tooltip("완료 시 창고 상한 증가량 (창고 확장). 0이면 없음")]
+    [SerializeField] private int storageCapacityBonus;
     [Tooltip("완료 후 열 칸. 비우면 없음")]
     [SerializeField] private UpgradeCell nextCell;
     [Tooltip("게임 시작 시 열린 상태인지")]
@@ -21,7 +24,8 @@ public class UpgradeCell : MonoBehaviour
     [SerializeField] private float depositInterval = 0.1f;
 
     [Header("참조 (비우면 씬에서 찾음)")]
-    [SerializeField] private WoodCarrier carrier;
+    [SerializeField] private Backpack backpack;
+    [SerializeField] private Storehouse storehouse;
     [SerializeField] private FacilityManager facilityManager;
     [Tooltip("열림/숨김을 바꿀 겉모습")]
     [SerializeField] private GameObject visual;
@@ -42,7 +46,8 @@ public class UpgradeCell : MonoBehaviour
 
     void Start()
     {
-        if (carrier == null) carrier = FindFirstObjectByType<WoodCarrier>();
+        if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+        if (storehouse == null) storehouse = Storehouse.Instance;
         if (facilityManager == null) facilityManager = FacilityManager.Instance;
 
         Remaining = requiredAmount;
@@ -57,25 +62,34 @@ public class UpgradeCell : MonoBehaviour
 
     void Update()
     {
-        IsLordInside = IsOpen && carrier != null && Contains(carrier.transform.position);
-        if (!IsLordInside)
+        IsLordInside = IsOpen && backpack != null && Contains(backpack.transform.position);
+        GameStateManager gsm = GameStateManager.Instance;
+        if (!IsLordInside || gsm == null || gsm.CurrentState != GameState.Day)
         {
             timer = 0f;
             return;
         }
 
-        GameStateManager gsm = GameStateManager.Instance;
-        if (gsm == null || gsm.CurrentState != GameState.Day || carrier.Amount <= 0) return;
-
         timer += Time.deltaTime;
-        while (timer >= depositInterval && !IsCompleted && carrier.Amount > 0)
+        while (timer >= depositInterval && !IsCompleted)
         {
             timer -= depositInterval;
-            if (!carrier.TryTake()) break;
+            if (!TakeOne())
+            {
+                timer = 0f;
+                break;
+            }
 
             Remaining--;
             if (Remaining <= 0) Complete();
         }
+    }
+
+    /// <summary>등짐에서 먼저, 없으면 창고에서 1개 꺼낸다.</summary>
+    bool TakeOne()
+    {
+        if (backpack.TryTake(requiredResource)) return true;
+        return storehouse != null && storehouse.TryTake(requiredResource);
     }
 
     bool Contains(Vector3 world)
@@ -90,21 +104,35 @@ public class UpgradeCell : MonoBehaviour
         IsCompleted = true;
         SetOpen(false);
 
-        if (resultFacility != null && facilityManager != null)
-            facilityManager.Build(resultFacility, transform.position);
-        else
-            Debug.LogWarning($"{name}: 결과 시설 또는 FacilityManager가 비어 있어 건설하지 못했습니다.", this);
+        if (resultFacility != null)
+        {
+            if (facilityManager != null) facilityManager.Build(resultFacility, transform.position);
+            else Debug.LogWarning($"{name}: FacilityManager가 없어 시설을 짓지 못했습니다.", this);
+        }
+
+        if (storageCapacityBonus > 0)
+        {
+            if (storehouse != null) storehouse.IncreaseCapacity(storageCapacityBonus);
+            else Debug.LogWarning($"{name}: Storehouse가 없어 창고 확장을 적용하지 못했습니다.", this);
+        }
 
         if (nextCell != null) nextCell.SetOpen(true);
+    }
+
+    string ResultName()
+    {
+        if (resultFacility != null) return resultFacility.displayName;
+        return storageCapacityBonus > 0 ? "창고 확장" : "";
     }
 
     void OnGUI()
     {
         if (!IsOpen) return;
 
-        string text = $"{requiredResource.DisplayName()} {Remaining}";
-        float bottom = DebugWorldGui.Label(transform.position + Vector3.up * labelHeight, text);
-        if (bottom < 0f || !DebugWorldGui.WorldToGui(transform.position + Vector3.up * labelHeight, out Vector2 p)) return;
+        Vector3 world = transform.position + Vector3.up * labelHeight;
+        string text = $"{ResultName()}\n{requiredResource.DisplayName()} {Remaining}";
+        float bottom = DebugWorldGui.Label(world, text);
+        if (bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p)) return;
 
         DebugWorldGui.Bar(new Vector2(p.x, bottom + barSize.y * 0.5f + 2f), barSize, Progress, barColor);
     }

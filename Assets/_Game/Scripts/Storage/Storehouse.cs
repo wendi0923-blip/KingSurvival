@@ -1,0 +1,144 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// 창고. 낮에 영주가 넣기 영역에 서 있으면 등짐 자원을 투입 간격마다 1개씩 넣는다.
+/// 자원 종류마다 같은 상한이 따로 걸리고, 가득 찬 종류는 더 넣지 않는다.
+/// 업그레이드 칸이 TryTake로 꺼내 쓰고, IncreaseCapacity로 상한을 늘린다(창고 확장).
+/// </summary>
+[DefaultExecutionOrder(-50)]
+public class Storehouse : MonoBehaviour
+{
+    public static Storehouse Instance { get; private set; }
+
+    [SerializeField] private int baseCapacity = 200;
+
+    [Header("넣기")]
+    [Tooltip("넣기 영역 중심. 비우면 이 오브젝트 위치")]
+    [SerializeField] private Transform depositArea;
+    [SerializeField] private Vector2 depositAreaSize = new Vector2(3f, 3f);
+    [SerializeField] private float depositInterval = 0.1f;
+    [Tooltip("비우면 씬에서 찾음")]
+    [SerializeField] private Backpack backpack;
+
+    [Header("표시")]
+    [SerializeField] private float labelHeight = 3.8f;
+
+    public int Level => 1 + upgradeCount;
+
+    /// <summary>보관량이나 상한이 바뀔 때</summary>
+    public event Action Changed;
+
+    private int[] amounts;
+    private int bonusCapacity;
+    private int upgradeCount;
+    private float timer;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("Storehouse가 씬에 2개 이상 있습니다. 중복을 제거합니다.", this);
+            Destroy(this);
+            return;
+        }
+        Instance = this;
+        amounts = new int[ResourceTypeExtensions.Count];
+    }
+
+    void Start()
+    {
+        if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public int Get(ResourceType type) => amounts[(int)type];
+    public int Capacity(ResourceType type) => baseCapacity + bonusCapacity;
+    public bool IsFull(ResourceType type) => Get(type) >= Capacity(type);
+
+    public bool TryAdd(ResourceType type)
+    {
+        if (IsFull(type)) return false;
+        amounts[(int)type]++;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryTake(ResourceType type)
+    {
+        if (amounts[(int)type] <= 0) return false;
+        amounts[(int)type]--;
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>모든 종류의 상한을 amount만큼 늘린다 (창고 확장).</summary>
+    public void IncreaseCapacity(int amount)
+    {
+        bonusCapacity += amount;
+        upgradeCount++;
+        Changed?.Invoke();
+    }
+
+    void Update()
+    {
+        bool inside = backpack != null && Contains(backpack.transform.position);
+        GameStateManager gsm = GameStateManager.Instance;
+        if (!inside || gsm == null || gsm.CurrentState != GameState.Day)
+        {
+            timer = 0f;
+            return;
+        }
+
+        timer += Time.deltaTime;
+        while (timer >= depositInterval)
+        {
+            timer -= depositInterval;
+            if (!DepositOne())
+            {
+                timer = 0f;
+                break;
+            }
+        }
+    }
+
+    /// <summary>넣을 수 있는 종류 중 하나를 등짐에서 1개 옮긴다. 옮길 게 없으면 false.</summary>
+    bool DepositOne()
+    {
+        foreach (ResourceType type in ResourceTypeExtensions.All)
+        {
+            if (backpack.Get(type) <= 0 || IsFull(type)) continue;
+            if (backpack.TryTake(type)) return TryAdd(type);
+        }
+        return false;
+    }
+
+    Transform AreaTransform => depositArea != null ? depositArea : transform;
+
+    bool Contains(Vector3 world)
+    {
+        Vector3 local = AreaTransform.InverseTransformPoint(world);
+        return Mathf.Abs(local.x) <= depositAreaSize.x * 0.5f && Mathf.Abs(local.z) <= depositAreaSize.y * 0.5f;
+    }
+
+    void OnGUI()
+    {
+        if (amounts == null) return;
+
+        string text = $"창고 Lv{Level}";
+        foreach (ResourceType type in ResourceTypeExtensions.All)
+            text += $"\n{type.DisplayName()} {Get(type)} / {Capacity(type)}";
+        DebugWorldGui.Label(transform.position + Vector3.up * labelHeight, text);
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.cyan;
+        Gizmos.matrix = AreaTransform.localToWorldMatrix;
+        Gizmos.DrawWireCube(Vector3.zero, new Vector3(depositAreaSize.x, 0.1f, depositAreaSize.y));
+    }
+}

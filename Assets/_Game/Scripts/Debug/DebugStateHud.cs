@@ -12,14 +12,17 @@ public class DebugStateHud : MonoBehaviour
     [SerializeField] private Key resultKey = Key.F3;
     [SerializeField] private Vector2 screenPosition = new Vector2(10f, 10f);
     [SerializeField] private int fontSize = 22;
-    [Tooltip("목재 보유량 표시용. 비우면 씬에서 찾음")]
-    [SerializeField] private WoodCarrier woodCarrier;
+    [Tooltip("등짐 표시용. 비우면 씬에서 찾음")]
+    [SerializeField] private Backpack backpack;
+    [Tooltip("창고 표시용. 비우면 Storehouse.Instance")]
+    [SerializeField] private Storehouse storehouse;
 
     private GUIStyle style;
 
     void Start()
     {
-        if (woodCarrier == null) woodCarrier = FindFirstObjectByType<WoodCarrier>();
+        if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+        if (storehouse == null) storehouse = Storehouse.Instance;
 
         if (GameStateManager.Instance != null)
             GameStateManager.Instance.StateChanged += OnStateChanged;
@@ -56,10 +59,19 @@ public class DebugStateHud : MonoBehaviour
         style.fontSize = fontSize;
 
         string text = $"상태: {StateName(gsm.CurrentState)}\nN일차: {gsm.Day}일차";
-        if (woodCarrier != null) text += $"\n목재: {woodCarrier.Amount} / {woodCarrier.MaxAmount}";
+        if (backpack != null) text += "\n등짐: " + ResourceLine(t => $"{backpack.Get(t)}/{backpack.Capacity(t)}");
+        if (storehouse != null) text += "\n창고: " + ResourceLine(t => $"{storehouse.Get(t)}/{storehouse.Capacity(t)}");
         text += $"\n[{dayKey} 낮 / {nightKey} 밤 / {resultKey} 결과]";
         Vector2 size = style.CalcSize(new GUIContent(text));
         GUI.Box(new Rect(screenPosition, size + new Vector2(10f, 6f)), text, style);
+    }
+
+    static string ResourceLine(System.Func<ResourceType, string> value)
+    {
+        string line = "";
+        foreach (ResourceType type in ResourceTypeExtensions.All)
+            line += (line.Length > 0 ? " · " : "") + $"{type.DisplayName()} {value(type)}";
+        return line;
     }
 
     static string StateName(GameState state) => state switch
