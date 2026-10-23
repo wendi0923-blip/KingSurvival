@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: d7919788e24dbb042b8adcf5424ea6eb
+timeCreated: 1580695556
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43904949955257114
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Wep_Shuriken_02_Convex.asset
+  uploadId: 976782

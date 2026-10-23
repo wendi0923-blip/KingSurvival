@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 38306c52799fa2842bf9111f5d382424
+timeCreated: 1545008004
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Prefabs/Characters/SM_Chr_Geisha_01_Black.prefab
+  uploadId: 976782

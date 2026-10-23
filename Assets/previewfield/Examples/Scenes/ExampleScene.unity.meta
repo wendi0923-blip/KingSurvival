@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: b8b5746ce4b991b44b25916472e6f9fd
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 248846
+  packageName: Preview Field
+  packageVersion: 1.3.6
+  assetPath: Assets/previewfield/Examples/Scenes/ExampleScene.unity
+  uploadId: 755657

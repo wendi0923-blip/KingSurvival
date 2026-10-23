@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: aaf85be997d7abb4b8f94c609ab0c7be
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 248846
+  packageName: Preview Field
+  packageVersion: 1.3.6
+  assetPath: Assets/previewfield/Examples/Assets/Rocks_Mat.mat
+  uploadId: 755657

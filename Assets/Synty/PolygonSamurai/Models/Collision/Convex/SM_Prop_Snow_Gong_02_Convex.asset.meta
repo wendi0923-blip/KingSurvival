@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 42d2e7ddbdb5949428a11bd1622e9222
+timeCreated: 1580782976
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43094754408605712
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Prop_Snow_Gong_02_Convex.asset
+  uploadId: 976782

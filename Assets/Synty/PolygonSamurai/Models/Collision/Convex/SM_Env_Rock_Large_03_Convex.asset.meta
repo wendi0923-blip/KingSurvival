@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: bdd78208476bbb04c84dc364bbf46410
+timeCreated: 1580695805
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43980499489116122
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Env_Rock_Large_03_Convex.asset
+  uploadId: 976782

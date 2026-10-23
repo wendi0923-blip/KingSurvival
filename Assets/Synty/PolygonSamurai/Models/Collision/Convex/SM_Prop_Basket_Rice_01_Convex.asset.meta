@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 15413c987ce827744b2655d4a3b16c97
+timeCreated: 1580695245
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43699487033425272
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Prop_Basket_Rice_01_Convex.asset
+  uploadId: 976782

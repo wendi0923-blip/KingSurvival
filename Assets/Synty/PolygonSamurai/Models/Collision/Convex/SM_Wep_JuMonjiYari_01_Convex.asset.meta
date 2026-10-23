@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 300ea4afcc8afdd49b04afe55a8283f8
+timeCreated: 1580695562
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43429320298209154
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Wep_JuMonjiYari_01_Convex.asset
+  uploadId: 976782

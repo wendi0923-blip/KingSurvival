@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 7a317fc7fa2275545b6f330e4038bcff
+timeCreated: 1580702180
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43812754172810936
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Bld_Block_01_Convex.asset
+  uploadId: 976782

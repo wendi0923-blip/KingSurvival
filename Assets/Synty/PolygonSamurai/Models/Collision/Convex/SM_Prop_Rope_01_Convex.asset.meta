@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 07e2fb49a188dd448b39d96035ab7f99
+timeCreated: 1580695496
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 43080935030148544
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89551
+  packageName: POLYGON - Samurai Pack - Art by Synty
+  packageVersion: 1.7.1
+  assetPath: Assets/Synty/PolygonSamurai/Models/Collision/Convex/SM_Prop_Rope_01_Convex.asset
+  uploadId: 976782
