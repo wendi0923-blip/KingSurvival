@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 임시 디버그 표시: 화면 왼쪽 위에 상태/N차, 소지금, 등짐, 창고, 판매 게이지를 OnGUI로 보여주고,
+/// 임시 디버그 표시: 화면 왼쪽 위에 상태/N차, 소지금, 등짐, 창고, 판매 게이지, 사장·판매점 체력을 OnGUI로 보여주고,
 /// 키로 상태를 강제로 바꾸거나 골드를 더한다. 6단계 HUD가 생기면 교체한다. N차는 바꾸지 않는다.
 /// 화면 표기는 낮=영업, 밤=N차 급습이다 (내부 상태 이름은 그대로).
 /// </summary>
@@ -24,6 +24,10 @@ public class DebugStateHud : MonoBehaviour
     [SerializeField] private Wallet wallet;
     [Tooltip("판매 게이지 표시용. 비우면 SalesGauge.Instance")]
     [SerializeField] private SalesGauge salesGauge;
+    [Tooltip("사장 체력 표시용. 비우면 씬에서 찾음")]
+    [SerializeField] private LordHealth lordHealth;
+    [Tooltip("판매점 체력 표시용. 비우면 씬에서 찾음")]
+    [SerializeField] private SalesShop salesShop;
 
     private GUIStyle style;
 
@@ -33,6 +37,8 @@ public class DebugStateHud : MonoBehaviour
         if (storehouse == null) storehouse = Storehouse.Instance;
         if (wallet == null) wallet = Wallet.Instance;
         if (salesGauge == null) salesGauge = SalesGauge.Instance;
+        if (lordHealth == null) lordHealth = FindFirstObjectByType<LordHealth>();
+        if (salesShop == null) salesShop = FindFirstObjectByType<SalesShop>();
 
         if (GameStateManager.Instance != null)
             GameStateManager.Instance.StateChanged += OnStateChanged;
@@ -75,6 +81,8 @@ public class DebugStateHud : MonoBehaviour
         if (backpack != null) text += "\n등짐: " + ResourceLine(false, t => $"{backpack.Get(t)}/{backpack.Capacity(t)}");
         if (storehouse != null) text += "\n창고: " + ResourceLine(true, t => $"{storehouse.Get(t)}/{storehouse.Capacity(t)}");
         if (salesGauge != null) text += $"\n판매 게이지: {salesGauge.Current}/{salesGauge.Required}" + (salesGauge.IsFull ? " FULL" : "");
+        if (lordHealth != null) text += $"\n사장 체력: {lordHealth.Health}/{lordHealth.MaxHealth}" + (lordHealth.IsArrested ? " 체포" : "");
+        if (salesShop != null) text += $"\n판매점 체력: {salesShop.Health}/{salesShop.MaxHealth}";
         text += $"\n[{dayKey} 영업 / {nightKey} 급습 / {resultKey} 결과 / {addGoldKey} 골드+{debugGoldAmount}]";
         Vector2 size = style.CalcSize(new GUIContent(text));
         GUI.Box(new Rect(screenPosition, size + new Vector2(10f, 6f)), text, style);

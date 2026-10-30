@@ -504,6 +504,7 @@ GameObject:
   m_Component:
   - component: {fileID: 27495564}
   - component: {fileID: 27495565}
+  - component: {fileID: 27495566}
   m_Layer: 0
   m_Name: DrugPlant_02
   m_TagString: Untagged
@@ -545,6 +546,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 1543958785}
   minHeightRatio: 0.2
+--- !u!208 &27495566
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27495563}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &27544132
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1629,6 +1646,9 @@ GameObject:
   - component: {fileID: 77169578}
   - component: {fileID: 77169580}
   - component: {fileID: 77169581}
+  - component: {fileID: 77169582}
+  - component: {fileID: 77169584}
+  - component: {fileID: 77169583}
   m_Layer: 0
   m_Name: Lord
   m_TagString: Untagged
@@ -1770,6 +1790,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wallet
   startGold: 0
+--- !u!114 &77169582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 77169574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c726b3290b7ec54dbcbb25b3bbe6073, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LordHealth
+  maxHealth: 50
+  regenRadius: 6
+  regenPerSecond: 3
+  salesShop: {fileID: 861470586}
+  movement: {fileID: 77169576}
+  healthBarHeight: 2.6
+  healthBarSize: {x: 60, y: 8}
+  healthBarColor: {r: 0.3, g: 0.9, b: 0.35, a: 1}
+  arrestFontSize: 56
+--- !u!114 &77169583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 77169574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &77169584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 77169574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36748854f52d779499ac9fdf83eac267, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LordShotgun
+  range: 8
+  fireInterval: 0.6
+  damage: 1
+  pelletsPerShot: 1
+  pelletSpacing: 0.25
+  projectileSpeed: 15
+  projectileSize: 0.25
+  projectileMaterial: {fileID: 2100000, guid: 3afd54da47f0c5243a0d27273b324875, type: 2}
+  projectilePrefab: {fileID: 0}
+  muzzleHeight: 1.2
+  health: {fileID: 77169582}
 --- !u!1 &82754817
 GameObject:
   m_ObjectHideFlags: 0
@@ -2097,6 +2181,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 115366586}
+  - component: {fileID: 115366587}
   m_Layer: 0
   m_Name: DrugPlantField
   m_TagString: Untagged
@@ -2129,6 +2214,26 @@ Transform:
   - {fileID: 1753725038}
   m_Father: {fileID: 1505194911}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &115366587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115366585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &118118809
 GameObject:
   m_ObjectHideFlags: 0
@@ -2428,6 +2533,7 @@ GameObject:
   m_Component:
   - component: {fileID: 151954160}
   - component: {fileID: 151954161}
+  - component: {fileID: 151954162}
   m_Layer: 0
   m_Name: DrugPlant_01
   m_TagString: Untagged
@@ -2469,6 +2575,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 266264269}
   minHeightRatio: 0.2
+--- !u!208 &151954162
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151954159}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &155883519
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3458,6 +3580,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4430540655354448004, guid: 9b3829509b5d28940973bfb14488a673, type: 3}
   m_PrefabInstance: {fileID: 2070165157}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &246539926
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 246539927}
+  - component: {fileID: 246539928}
+  m_Layer: 0
+  m_Name: PoliceSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &246539927
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246539926}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1131937439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &246539928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246539926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce0d772632edb534ea9532e410fe8f34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PoliceSpawner
+  wavesByRound: []
+  firstRoundCount: 5
+  increasePerRound: 3
+  spawnInterval: 6
+  defaultPolice: {fileID: 11400000, guid: 40f4588605b8fc048837252921a3d5be, type: 2}
+  spawnPoints:
+  - {fileID: 1732003051}
+  - {fileID: 1408680753}
+  salesShop: {fileID: 861470586}
+  lordHealth: {fileID: 77169582}
 --- !u!1001 &248298130
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6016,6 +6192,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8106480727803028933, guid: 218db3c20dd81aa44bb9fda93b231e2c, type: 3}
   m_PrefabInstance: {fileID: 453124187}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &465816066
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 465816067}
+  - component: {fileID: 465816069}
+  - component: {fileID: 465816068}
+  m_Layer: 0
+  m_Name: Marker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &465816067
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465816066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.055, z: 0}
+  m_LocalScale: {x: 3, y: 0.05, z: 3}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1732003051}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &465816068
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465816066}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: e4b75d2db512e8c42abf6fdf34a5b9ee, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &465816069
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 465816066}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &471224386
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6179,6 +6445,7 @@ GameObject:
   m_Component:
   - component: {fileID: 474490374}
   - component: {fileID: 474490375}
+  - component: {fileID: 474490376}
   m_Layer: 0
   m_Name: DrugPlant_04
   m_TagString: Untagged
@@ -6220,6 +6487,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 1017211834}
   minHeightRatio: 0.2
+--- !u!208 &474490376
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 474490373}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &476127323
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7899,6 +8182,7 @@ GameObject:
   m_Component:
   - component: {fileID: 579885868}
   - component: {fileID: 579885869}
+  - component: {fileID: 579885870}
   m_Layer: 0
   m_Name: DrugPlant_06
   m_TagString: Untagged
@@ -7940,6 +8224,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 994019951}
   minHeightRatio: 0.2
+--- !u!208 &579885870
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579885867}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &580889261
 GameObject:
   m_ObjectHideFlags: 0
@@ -7950,6 +8250,7 @@ GameObject:
   m_Component:
   - component: {fileID: 580889262}
   - component: {fileID: 580889263}
+  - component: {fileID: 580889264}
   m_Layer: 0
   m_Name: DrugPlant_07
   m_TagString: Untagged
@@ -7991,6 +8292,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 2005803234}
   minHeightRatio: 0.2
+--- !u!208 &580889264
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 580889261}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!4 &585879673 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8106480727803028933, guid: 218db3c20dd81aa44bb9fda93b231e2c, type: 3}
@@ -12287,6 +12604,9 @@ MonoBehaviour:
   sellArea: {fileID: 1484313874}
   sellAreaSize: {x: 3, y: 3}
   maxHealth: 100
+  building: {fileID: 847376213}
+  healthBarSize: {x: 90, y: 10}
+  healthBarColor: {r: 0.9, g: 0.25, b: 0.2, a: 1}
   backpack: {fileID: 77169579}
   wallet: {fileID: 77169581}
   salesGauge: {fileID: 519116560}
@@ -13474,6 +13794,8 @@ MonoBehaviour:
   storehouse: {fileID: 1365565109}
   wallet: {fileID: 77169581}
   salesGauge: {fileID: 519116560}
+  lordHealth: {fileID: 77169582}
+  salesShop: {fileID: 861470586}
 --- !u!114 &918458425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13861,6 +14183,7 @@ GameObject:
   m_Component:
   - component: {fileID: 976515139}
   - component: {fileID: 976515140}
+  - component: {fileID: 976515141}
   m_Layer: 0
   m_Name: DrugPlant_08
   m_TagString: Untagged
@@ -13902,6 +14225,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 907404702}
   minHeightRatio: 0.2
+--- !u!208 &976515141
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976515138}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &977393099
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16397,6 +16736,41 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1648609075107534360, guid: 49091280d622b904f96e72e71fe4e877, type: 3}
   m_PrefabInstance: {fileID: 449868348}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1131937438
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1131937439}
+  m_Layer: 0
+  m_Name: Stage2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1131937439
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1131937438}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1799052084}
+  - {fileID: 246539927}
+  - {fileID: 1732003051}
+  - {fileID: 1408680753}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1135304777 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7240321980890562729, guid: 35ebbd9818db45d41a462b0a2f712ec0, type: 3}
@@ -20114,6 +20488,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1957032501425728338, guid: 149fb3c210be90b4d8de1377aca49c24, type: 3}
   m_PrefabInstance: {fileID: 1684303970}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1408680752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1408680753}
+  m_Layer: 0
+  m_Name: PoliceSpawn_East
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1408680753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1408680752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 27, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1534476882}
+  m_Father: {fileID: 1131937439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1418562678
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22181,6 +22587,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 325640386859823411, guid: d64abe6151f2b5348858047992ffcbe0, type: 3}
   m_PrefabInstance: {fileID: 1534239408}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1534476881
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1534476882}
+  - component: {fileID: 1534476884}
+  - component: {fileID: 1534476883}
+  m_Layer: 0
+  m_Name: Marker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1534476882
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534476881}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.055, z: 0}
+  m_LocalScale: {x: 3, y: 0.05, z: 3}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1408680753}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1534476883
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534476881}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: e4b75d2db512e8c42abf6fdf34a5b9ee, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1534476884
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534476881}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1536924306
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25482,6 +25978,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4873421482403885225, guid: 7e9d0df211640f54fb22c8d385b08c59, type: 3}
   m_PrefabInstance: {fileID: 1731921313}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1732003050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1732003051}
+  m_Layer: 0
+  m_Name: PoliceSpawn_North
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1732003051
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732003050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 27}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 465816067}
+  m_Father: {fileID: 1131937439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1733588748
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25709,6 +26237,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1753725038}
   - component: {fileID: 1753725039}
+  - component: {fileID: 1753725040}
   m_Layer: 0
   m_Name: DrugPlant_09
   m_TagString: Untagged
@@ -25750,6 +26279,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 1697978454}
   minHeightRatio: 0.2
+--- !u!208 &1753725040
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753725037}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &1759139446
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26386,6 +26931,98 @@ Transform:
   - {fileID: 297425728}
   m_Father: {fileID: 619823147}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1799052083
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1799052084}
+  - component: {fileID: 1799052086}
+  - component: {fileID: 1799052085}
+  m_Layer: 0
+  m_Name: RaidSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1799052084
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799052083}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1131937439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1799052085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799052083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01a4799ba68474f48a80552af9de1dba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RaidManager
+  warningTime: 3
+  raidDuration: 180
+  bannerTime: 2
+  raidLight: {fileID: 37985129}
+  raidIntensity: 0.35
+  raidColor: {r: 0.6, g: 0.45, b: 0.9, a: 1}
+  navMeshSurface: {fileID: 1799052086}
+  buildNavMeshOnStart: 1
+  salesGauge: {fileID: 519116560}
+  policeSpawner: {fileID: 246539928}
+  salesShop: {fileID: 861470586}
+  warningFontSize: 48
+  bannerFontSize: 56
+  timerFontSize: 22
+  timerTop: 70
+--- !u!114 &1799052086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799052083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
 --- !u!4 &1801212543 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4662668992537422350, guid: a5860dc4607e92f4fa5ef30cbaf261be, type: 3}
@@ -26544,6 +27181,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1808638820}
   - component: {fileID: 1808638821}
+  - component: {fileID: 1808638822}
   m_Layer: 0
   m_Name: DrugPlant_03
   m_TagString: Untagged
@@ -26585,6 +27223,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 1199120707}
   minHeightRatio: 0.2
+--- !u!208 &1808638822
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808638819}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &1809577332
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26896,6 +27550,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1838949924}
   - component: {fileID: 1838949925}
+  - component: {fileID: 1838949926}
   m_Layer: 0
   m_Name: Coop
   m_TagString: Untagged
@@ -26942,6 +27597,26 @@ MonoBehaviour:
   deerMaterial: {fileID: 2100000, guid: 3e6829c5a68b747499469c23a17b3916, type: 2}
   meatPerDeer: 3
   meatMaterial: {fileID: 2100000, guid: 77fd57ccea1d2474aa6d6e3cf42f059e, type: 2}
+--- !u!114 &1838949926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838949923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1001 &1840170738
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29753,6 +30428,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2064310861}
   - component: {fileID: 2064310862}
+  - component: {fileID: 2064310863}
   m_Layer: 0
   m_Name: DrugPlant_05
   m_TagString: Untagged
@@ -29794,6 +30470,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 614465201}
   minHeightRatio: 0.2
+--- !u!208 &2064310863
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2064310860}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &2068067081
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30238,6 +30930,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2092477646}
   - component: {fileID: 2092477645}
+  - component: {fileID: 2092477647}
   m_Layer: 0
   m_Name: Facilities
   m_TagString: Untagged
@@ -30276,6 +30969,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1505194911}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2092477647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092477644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &2097975704
 GameObject:
   m_ObjectHideFlags: 0
@@ -31149,6 +31862,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2142356286}
   - component: {fileID: 2142356287}
+  - component: {fileID: 2142356288}
   m_Layer: 0
   m_Name: DrugPlant_00
   m_TagString: Untagged
@@ -31190,6 +31904,22 @@ MonoBehaviour:
   useCollider: 1
   visual: {fileID: 1659620416}
   minHeightRatio: 0.2
+--- !u!208 &2142356288
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142356285}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 1.5, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1.5, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!4 &2143287115 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7632825728804978910, guid: 1e0c08bf09b1111458c92d464f747140, type: 3}
@@ -31204,3 +31934,4 @@ SceneRoots:
   - {fileID: 161434969}
   - {fileID: 118118810}
   - {fileID: 1505194911}
+  - {fileID: 1131937439}

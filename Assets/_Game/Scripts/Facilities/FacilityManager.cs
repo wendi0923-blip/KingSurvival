@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// 시설 생성과 기록. 생성한 시설은 장애물이며, 생성 순간 영주가 겹쳐 있으면 밖으로 밀어낸다.
+/// 경찰 길찾기(NavMesh)에서도 NavMeshObstacle(carve)로 막혀 경찰이 돌아간다.
 /// 다른 시스템은 Instance.Built / FindAll로 지어진 시설을 찾는다.
 /// </summary>
 [DefaultExecutionOrder(-50)]
@@ -77,6 +79,7 @@ public class FacilityManager : MonoBehaviour
             if (data.material != null) go.GetComponent<Renderer>().sharedMaterial = data.material;
         }
         go.name = $"Facility_{data.type}";
+        AddNavMeshObstacle(go, data, data.prefab == null);
 
         PushLordOut(position, data.size);
 
@@ -84,6 +87,21 @@ public class FacilityManager : MonoBehaviour
         built.Add(facility);
         FacilityBuilt?.Invoke(facility);
         return facility;
+    }
+
+    /// <summary>경찰이 통과하지 않도록 NavMesh에 구멍을 낸다. 프리팹에 이미 있으면 그대로 쓴다.</summary>
+    static void AddNavMeshObstacle(GameObject go, FacilityData data, bool isPrimitive)
+    {
+        if (go.GetComponentInChildren<NavMeshObstacle>() != null) return;
+
+        NavMeshObstacle obstacle = go.AddComponent<NavMeshObstacle>();
+        obstacle.shape = NavMeshObstacleShape.Box;
+        obstacle.carving = true;
+        if (isPrimitive) return; // 기본 큐브: 로컬 크기 1 = data.size
+
+        // 프리팹: 피벗이 바닥이라고 보고 data.size로 맞춘다
+        obstacle.center = new Vector3(0f, data.size.y * 0.5f, 0f);
+        obstacle.size = data.size;
     }
 
     void PushLordOut(Vector3 center, Vector3 size)

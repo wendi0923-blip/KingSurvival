@@ -101,7 +101,7 @@ public static class Stage0SceneSetup
                 if (group == null) group = go;
                 continue;
             }
-            if (go.name == GeneratedRootName || go.name == Stage1SceneSetup.GeneratedRootName) continue;
+            if (go.name == GeneratedRootName || go.name == Stage1SceneSetup.GeneratedRootName || go.name == Stage2SceneSetup.GeneratedRootName) continue;
             if (go.GetComponent<Camera>() != null || go.GetComponent<Light>() != null) continue;
             targets.Add(go);
         }
