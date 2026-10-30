@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 다가가면 자동으로 수집되는 대상 (대나무, 고기 더미 등).
+/// 다가가면 자동으로 수집되는 대상 (마약식물, 닭고기 더미 등).
 /// 수집량을 다 캐면 숨기고 재생성 시간 후 다시 나타난다. 재생성 시간이 0 이하면 사라지고 끝난다.
 /// 남은 수집량에 따라 겉모습 높이가 줄어든다(임시 연출).
 /// </summary>
@@ -11,7 +11,7 @@ public class HarvestNode : MonoBehaviour
     static readonly List<HarvestNode> all = new List<HarvestNode>();
     public static IReadOnlyList<HarvestNode> All => all;
 
-    [SerializeField] private ResourceType resource = ResourceType.Bamboo;
+    [SerializeField] private ResourceType resource = ResourceType.DrugPlant;
     [SerializeField] private int maxAmount = 5;
     [Tooltip("0 이하면 소진 시 사라지고 재생성하지 않음")]
     [SerializeField] private float respawnTime = 15f;
@@ -38,7 +38,7 @@ public class HarvestNode : MonoBehaviour
     void OnEnable() => all.Add(this);
     void OnDisable() => all.Remove(this);
 
-    /// <summary>런타임에 AddComponent로 만들 때 쓴다 (예: 고기 더미).</summary>
+    /// <summary>런타임에 AddComponent로 만들 때 쓴다 (예: 닭고기 더미).</summary>
     public void Configure(ResourceType type, int amount, float respawn, Transform visualRoot, bool collider)
     {
         resource = type;

@@ -1,18 +1,21 @@
 using UnityEngine;
 
 /// <summary>
-/// 업그레이드 칸. 낮 + 영주가 칸 안이면 투입 간격마다 1개씩 받는다. 등짐에서 먼저 쓰고, 모자라면 창고에서 뺀다.
-/// 다 채우면 결과(시설 건설 / 창고 확장)를 적용하고, 칸을 숨기고, 다음 칸을 연다. 위치는 이 오브젝트의 Transform.
+/// 업그레이드 칸. 낮(영업) + 영주가 칸 안이면 투입 간격마다 소지금에서 골드를 단위만큼 받는다.
+/// 소지금이 모자라면 가진 만큼만 받고 멈춘다. 떠났다 돌아와도 투입량은 유지된다.
+/// 다 채우면 결과(시설 건설 / 창고 확장 / 제조실 업그레이드)를 적용하고, 칸을 숨기고, 다음 칸을 연다. 위치는 이 오브젝트의 Transform.
 /// </summary>
 public class UpgradeCell : MonoBehaviour
 {
     [Header("칸 데이터")]
-    [SerializeField] private ResourceType requiredResource = ResourceType.Bamboo;
-    [SerializeField] private int requiredAmount = 10;
+    [Tooltip("필요 골드")]
+    [SerializeField] private int requiredAmount = 100;
     [Tooltip("완료 시 지을 시설. 비우면 짓지 않음")]
     [SerializeField] private FacilityData resultFacility;
     [Tooltip("완료 시 창고 상한 증가량 (창고 확장). 0이면 없음")]
     [SerializeField] private int storageCapacityBonus;
+    [Tooltip("완료 시 제조실 업그레이드 (제조 시간 단축)")]
+    [SerializeField] private bool upgradeKitchen;
     [Tooltip("완료 후 열 칸. 비우면 없음")]
     [SerializeField] private UpgradeCell nextCell;
     [Tooltip("게임 시작 시 열린 상태인지")]
@@ -22,10 +25,15 @@ public class UpgradeCell : MonoBehaviour
     [Tooltip("진입 판정 영역 (XZ)")]
     [SerializeField] private Vector2 areaSize = new Vector2(3f, 3f);
     [SerializeField] private float depositInterval = 0.1f;
+    [Tooltip("한 번에 넣는 골드")]
+    [SerializeField] private int goldPerDeposit = 5;
 
     [Header("참조 (비우면 씬에서 찾음)")]
+    [Tooltip("영주 위치 판정용")]
     [SerializeField] private Backpack backpack;
+    [SerializeField] private Wallet wallet;
     [SerializeField] private Storehouse storehouse;
+    [SerializeField] private Kitchen kitchen;
     [SerializeField] private FacilityManager facilityManager;
     [Tooltip("열림/숨김을 바꿀 겉모습")]
     [SerializeField] private GameObject visual;
@@ -47,7 +55,9 @@ public class UpgradeCell : MonoBehaviour
     void Start()
     {
         if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+        if (wallet == null) wallet = Wallet.Instance;
         if (storehouse == null) storehouse = Storehouse.Instance;
+        if (kitchen == null) kitchen = FindFirstObjectByType<Kitchen>();
         if (facilityManager == null) facilityManager = FacilityManager.Instance;
 
         Remaining = requiredAmount;
@@ -64,7 +74,7 @@ public class UpgradeCell : MonoBehaviour
     {
         IsLordInside = IsOpen && backpack != null && Contains(backpack.transform.position);
         GameStateManager gsm = GameStateManager.Instance;
-        if (!IsLordInside || gsm == null || gsm.CurrentState != GameState.Day)
+        if (!IsLordInside || wallet == null || gsm == null || gsm.CurrentState != GameState.Day)
         {
             timer = 0f;
             return;
@@ -74,22 +84,16 @@ public class UpgradeCell : MonoBehaviour
         while (timer >= depositInterval && !IsCompleted)
         {
             timer -= depositInterval;
-            if (!TakeOne())
+            int taken = wallet.TakeUpTo(Mathf.Min(Mathf.Max(1, goldPerDeposit), Remaining));
+            if (taken <= 0)
             {
                 timer = 0f;
                 break;
             }
 
-            Remaining--;
+            Remaining -= taken;
             if (Remaining <= 0) Complete();
         }
-    }
-
-    /// <summary>등짐에서 먼저, 없으면 창고에서 1개 꺼낸다.</summary>
-    bool TakeOne()
-    {
-        if (backpack.TryTake(requiredResource)) return true;
-        return storehouse != null && storehouse.TryTake(requiredResource);
     }
 
     bool Contains(Vector3 world)
@@ -116,13 +120,20 @@ public class UpgradeCell : MonoBehaviour
             else Debug.LogWarning($"{name}: Storehouse가 없어 창고 확장을 적용하지 못했습니다.", this);
         }
 
+        if (upgradeKitchen)
+        {
+            if (kitchen != null) kitchen.Upgrade();
+            else Debug.LogWarning($"{name}: Kitchen이 없어 제조실 업그레이드를 적용하지 못했습니다.", this);
+        }
+
         if (nextCell != null) nextCell.SetOpen(true);
     }
 
     string ResultName()
     {
         if (resultFacility != null) return resultFacility.displayName;
-        return storageCapacityBonus > 0 ? "창고 확장" : "";
+        if (storageCapacityBonus > 0) return "창고 확장";
+        return upgradeKitchen ? "제조실 업그레이드" : "";
     }
 
     void OnGUI()
@@ -130,7 +141,7 @@ public class UpgradeCell : MonoBehaviour
         if (!IsOpen) return;
 
         Vector3 world = transform.position + Vector3.up * labelHeight;
-        string text = $"{ResultName()}\n{requiredResource.DisplayName()} {Remaining}";
+        string text = $"{ResultName()}\n골드 {Remaining}";
         float bottom = DebugWorldGui.Label(world, text);
         if (bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p)) return;
 

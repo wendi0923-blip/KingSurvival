@@ -2,9 +2,10 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 창고. 낮에 영주가 넣기 영역에 서 있으면 등짐 자원을 투입 간격마다 1개씩 넣는다.
+/// 창고. 낮(영업)에 영주가 넣기 영역에 서 있으면 등짐 자원을 투입 간격마다 1개씩 넣는다.
+/// 마약식물·닭고기만 보관한다. 치킨은 넣지 않고 등짐에 남는다 (ResourceType.IsStored).
 /// 자원 종류마다 같은 상한이 따로 걸리고, 가득 찬 종류는 더 넣지 않는다.
-/// 업그레이드 칸이 TryTake로 꺼내 쓰고, IncreaseCapacity로 상한을 늘린다(창고 확장).
+/// 제조실이 TryTake로 꺼내 쓰고, 업그레이드 칸이 IncreaseCapacity로 상한을 늘린다(창고 확장).
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public class Storehouse : MonoBehaviour
@@ -62,7 +63,7 @@ public class Storehouse : MonoBehaviour
 
     public bool TryAdd(ResourceType type)
     {
-        if (IsFull(type)) return false;
+        if (!type.IsStored() || IsFull(type)) return false;
         amounts[(int)type]++;
         Changed?.Invoke();
         return true;
@@ -111,7 +112,7 @@ public class Storehouse : MonoBehaviour
     {
         foreach (ResourceType type in ResourceTypeExtensions.All)
         {
-            if (backpack.Get(type) <= 0 || IsFull(type)) continue;
+            if (!type.IsStored() || backpack.Get(type) <= 0 || IsFull(type)) continue;
             if (backpack.TryTake(type)) return TryAdd(type);
         }
         return false;
@@ -131,7 +132,7 @@ public class Storehouse : MonoBehaviour
 
         string text = $"창고 Lv{Level}";
         foreach (ResourceType type in ResourceTypeExtensions.All)
-            text += $"\n{type.DisplayName()} {Get(type)} / {Capacity(type)}";
+            if (type.IsStored()) text += $"\n{type.DisplayName()} {Get(type)} / {Capacity(type)}";
         DebugWorldGui.Label(transform.position + Vector3.up * labelHeight, text);
     }
 

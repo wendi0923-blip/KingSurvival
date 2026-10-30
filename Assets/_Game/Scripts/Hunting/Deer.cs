@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 사슴. 사냥터 구역 안의 랜덤 지점을 천천히 배회한다(도망가지 않음).
-/// 체력이 0이 되면 사냥터에 알리고 사라진다. 수치는 HuntingGround가 Init으로 넣는다.
+/// 닭 (구 사슴). 양계장 구역 안의 랜덤 지점을 천천히 배회한다(도망가지 않음).
+/// 체력이 0이 되면 양계장에 알리고 사라진다. 수치는 HuntingGround가 Init으로 넣는다.
 /// </summary>
 public class Deer : MonoBehaviour
 {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>낮 상태에서 공격 범위 안의 가장 가까운 사슴을 공격 간격마다 자동 공격한다.</summary>
+/// <summary>낮(영업) 상태에서 공격 범위 안의 가장 가까운 닭(Deer)을 공격 간격마다 자동 공격한다.</summary>
 public class LordHunter : MonoBehaviour
 {
     [SerializeField] private float attackRadius = 2f;

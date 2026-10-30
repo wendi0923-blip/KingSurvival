@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 사냥터 구역. 구역 안에 사슴 수를 유지하고, 잡힌 사슴 자리에 고기 더미를 떨어뜨린다.
-/// 사슴은 재생성 시간 후 구역 안 랜덤 위치에 다시 나타난다. 위치는 이 오브젝트가 구역 중심.
+/// 양계장 구역 (구 사냥터). 구역 안에 닭 수를 유지하고, 잡힌 닭 자리에 닭고기 더미를 떨어뜨린다.
+/// 닭은 재생성 시간 후 구역 안 랜덤 위치에 다시 나타난다. 위치는 이 오브젝트가 구역 중심.
 /// </summary>
 public class HuntingGround : MonoBehaviour
 {
@@ -12,18 +12,18 @@ public class HuntingGround : MonoBehaviour
     [Tooltip("가장자리에서 이만큼 안쪽에서만 움직임")]
     [SerializeField] private float edgeMargin = 1f;
 
-    [Header("사슴")]
+    [Header("닭")]
     [SerializeField] private int deerCount = 3;
     [SerializeField] private float respawnTime = 20f;
     [SerializeField] private int deerHealth = 3;
     [SerializeField] private float deerSpeed = 1.5f;
     [Tooltip("멈춰 있는 시간 범위 (최소, 최대)")]
     [SerializeField] private Vector2 idleTimeRange = new Vector2(1f, 3f);
-    [Tooltip("비우면 납작한 기본 캡슐")]
+    [Tooltip("비우면 누운 작은 기본 캡슐")]
     [SerializeField] private GameObject deerPrefab;
     [SerializeField] private Material deerMaterial;
 
-    [Header("고기 더미")]
+    [Header("닭고기 더미")]
     [SerializeField] private int meatPerDeer = 3;
     [SerializeField] private Material meatMaterial;
 
@@ -72,17 +72,17 @@ public class HuntingGround : MonoBehaviour
             go.transform.SetParent(transform, false);
             go.transform.position = RandomPoint();
 
-            // 누운 캡슐 (길이 1.2, 높이 0.6)
+            // 누운 작은 캡슐 (길이 0.9, 높이 0.45)
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Body";
             Destroy(body.GetComponent<Collider>());
             body.transform.SetParent(go.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+            body.transform.localPosition = new Vector3(0f, 0.3f, 0f);
             body.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            body.transform.localScale = new Vector3(0.6f, 0.6f, 0.6f);
+            body.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
             if (deerMaterial != null) body.GetComponent<Renderer>().sharedMaterial = deerMaterial;
         }
-        go.name = "Deer";
+        go.name = "Hen";
         go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
 
         Deer deer = go.GetComponent<Deer>();
@@ -92,7 +92,7 @@ public class HuntingGround : MonoBehaviour
 
     void SpawnMeat(Vector3 position)
     {
-        GameObject go = new GameObject("MeatPile");
+        GameObject go = new GameObject("ChickenMeatPile");
         go.transform.SetParent(transform, false);
         go.transform.position = new Vector3(position.x, transform.position.y, position.z);
 
@@ -104,7 +104,7 @@ public class HuntingGround : MonoBehaviour
         visual.transform.localPosition = new Vector3(0f, 0.15f, 0f);
         if (meatMaterial != null) visual.GetComponent<Renderer>().sharedMaterial = meatMaterial;
 
-        go.AddComponent<HarvestNode>().Configure(ResourceType.Meat, meatPerDeer, 0f, visual.transform, false);
+        go.AddComponent<HarvestNode>().Configure(ResourceType.ChickenMeat, meatPerDeer, 0f, visual.transform, false);
     }
 
     void OnDrawGizmos()
