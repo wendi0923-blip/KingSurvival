@@ -2,19 +2,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 치킨 투사체 (임시: 작은 노란 구체). 목표 경찰을 따라가 명중하면 피해를 주고 사라진다.
-/// 목표가 먼저 사라지면 투사체도 사라진다. 사장 샷건(2-6)과 허수아비 포탑(2-3)이 함께 쓴다.
+/// 치킨 투사체 (임시: 작은 노란 구체). 두 가지 방식이 있다.
+/// - 직선: 쏜 방향으로 날아가 경로에 닿은 첫 경찰에게 피해를 주고 사라진다. 사거리를 넘으면 사라진다 (사장 샷건 2-6).
+/// - 유도: 목표 경찰을 따라가 명중하면 피해를 주고, 목표가 먼저 사라지면 투사체도 사라진다 (허수아비 포탑 2-3용).
 /// </summary>
 public class ChickenProjectile : MonoBehaviour
 {
     static readonly List<ChickenProjectile> all = new List<ChickenProjectile>();
 
-    [Tooltip("이 거리 안이면 명중")]
+    [Tooltip("유도: 목표와 이 거리 안이면 명중")]
     [SerializeField] private float hitDistance = 0.3f;
+    [Tooltip("직선: 경찰 중심과 이 수평 거리 안이면 명중 (경찰 캡슐 반지름 0.5 + 여유)")]
+    [SerializeField] private float hitRadius = 0.6f;
     [Tooltip("이 시간이 지나면 그냥 사라짐 (안전장치)")]
     [SerializeField] private float maxLifetime = 5f;
 
     private Police target;
+    private bool homing;
+    private Vector3 direction;
+    private float maxDistance;
+    private float travelled;
     private int damage;
     private float speed;
     private float life;
@@ -22,8 +29,26 @@ public class ChickenProjectile : MonoBehaviour
     void OnEnable() => all.Add(this);
     void OnDisable() => all.Remove(this);
 
-    /// <summary>임시 구체 투사체를 만들어 발사한다. prefab을 넣으면 그걸 쓴다.</summary>
+    /// <summary>유도 투사체: 목표를 따라간다.</summary>
     public static ChickenProjectile Spawn(Vector3 position, Police target, int damage, float speed, float size, Material material, GameObject prefab = null)
+    {
+        ChickenProjectile p = Create(position, damage, speed, size, material, prefab);
+        p.homing = true;
+        p.target = target;
+        return p;
+    }
+
+    /// <summary>직선 투사체: direction(수평)으로 range만큼 날아간다.</summary>
+    public static ChickenProjectile SpawnStraight(Vector3 position, Vector3 direction, float range, int damage, float speed, float size, Material material, GameObject prefab = null)
+    {
+        ChickenProjectile p = Create(position, damage, speed, size, material, prefab);
+        direction.y = 0f;
+        p.direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+        p.maxDistance = range;
+        return p;
+    }
+
+    static ChickenProjectile Create(Vector3 position, int damage, float speed, float size, Material material, GameObject prefab)
     {
         GameObject go;
         if (prefab != null)
@@ -42,7 +67,6 @@ public class ChickenProjectile : MonoBehaviour
 
         ChickenProjectile p = go.GetComponent<ChickenProjectile>();
         if (p == null) p = go.AddComponent<ChickenProjectile>();
-        p.target = target;
         p.damage = damage;
         p.speed = speed;
         return p;
@@ -59,14 +83,25 @@ public class ChickenProjectile : MonoBehaviour
     void Update()
     {
         life += Time.deltaTime;
-        if (target == null || !target.IsAlive || life >= maxLifetime)
+        if (life >= maxLifetime)
         {
             Destroy(gameObject);
             return;
         }
 
-        Vector3 aim = target.AimPoint;
-        Vector3 to = aim - transform.position;
+        if (homing) UpdateHoming();
+        else UpdateStraight();
+    }
+
+    void UpdateHoming()
+    {
+        if (target == null || !target.IsAlive)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Vector3 to = target.AimPoint - transform.position;
         float step = speed * Time.deltaTime;
         if (to.magnitude <= Mathf.Max(step, hitDistance))
         {
@@ -76,5 +111,35 @@ public class ChickenProjectile : MonoBehaviour
         }
 
         transform.position += to.normalized * step;
+    }
+
+    void UpdateStraight()
+    {
+        // 이번 프레임 이동 구간에 닿은 첫 경찰 (빠른 투사체도 건너뛰지 않게 선분 기준)
+        float step = Mathf.Min(speed * Time.deltaTime, maxDistance - travelled);
+        Vector3 start = transform.position;
+        Police hit = null;
+        float hitAlong = float.MaxValue;
+        foreach (Police p in Police.All)
+        {
+            if (!p.IsAlive) continue;
+            Vector3 d = p.transform.position - start;
+            d.y = 0f;
+            float along = Mathf.Clamp(Vector3.Dot(d, direction), 0f, step);
+            if ((d - direction * along).sqrMagnitude > hitRadius * hitRadius || along >= hitAlong) continue;
+            hit = p;
+            hitAlong = along;
+        }
+
+        if (hit != null)
+        {
+            hit.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
+
+        transform.position = start + direction * step;
+        travelled += step;
+        if (travelled >= maxDistance) Destroy(gameObject);
     }
 }

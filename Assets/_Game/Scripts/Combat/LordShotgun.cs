@@ -1,11 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// 사장 샷건. 급습(밤) 중 사거리 안 가장 가까운 경찰에게 발사 간격마다 치킨 투사체를 쏜다.
+/// 사장 샷건. 급습(밤) 중 사거리 안에 경찰이 있으면 발사 간격마다 사장이 바라보는 방향으로 치킨 투사체를 직선으로 쏜다.
+/// 유도하지 않으므로 경찰 쪽을 바라봐야 맞는다. 여러 발이면 퍼짐 각도 안에 고르게 나간다.
 /// 이동 중에도 쏘고, 치킨(탄약)은 소모하지 않는다 (임시). 체포되면 쏘지 않는다.
 /// </summary>
 public class LordShotgun : MonoBehaviour
 {
+    [Tooltip("사거리. 이 안에 경찰이 있을 때만 쏘고, 투사체도 이 거리까지 날아간다")]
     [SerializeField] private float range = 8f;
     [Tooltip("발사 간격 (초)")]
     [SerializeField] private float fireInterval = 0.6f;
@@ -13,8 +15,8 @@ public class LordShotgun : MonoBehaviour
     [SerializeField] private int damage = 1;
     [Tooltip("한 번에 나가는 발수")]
     [SerializeField] private int pelletsPerShot = 1;
-    [Tooltip("여러 발일 때 좌우로 벌어지는 출발 간격")]
-    [SerializeField] private float pelletSpacing = 0.25f;
+    [Tooltip("여러 발일 때 전체 퍼짐 각도 (도)")]
+    [SerializeField] private float spreadAngle = 20f;
 
     [Header("투사체")]
     [SerializeField] private float projectileSpeed = 15f;
@@ -43,26 +45,23 @@ public class LordShotgun : MonoBehaviour
         if (gsm == null || gsm.CurrentState != GameState.Night) return;
         if (health != null && health.IsArrested) return;
         if (cooldown > 0f) return;
-
-        Police target = Police.FindNearest(transform.position, range);
-        if (target == null) return;
+        if (Police.FindNearest(transform.position, range) == null) return;
 
         cooldown = fireInterval;
-        Fire(target);
+        Fire();
     }
 
-    void Fire(Police target)
+    void Fire()
     {
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
-        Vector3 to = target.AimPoint - muzzle;
-        to.y = 0f;
-        Vector3 side = to.sqrMagnitude > 0.0001f ? Vector3.Cross(Vector3.up, to.normalized) : transform.right;
+        Vector3 forward = transform.forward;
 
         int count = Mathf.Max(1, pelletsPerShot);
         for (int i = 0; i < count; i++)
         {
-            float offset = (i - (count - 1) * 0.5f) * pelletSpacing;
-            ChickenProjectile.Spawn(muzzle + side * offset, target, damage, projectileSpeed, projectileSize, projectileMaterial, projectilePrefab);
+            float angle = count > 1 ? Mathf.Lerp(-spreadAngle * 0.5f, spreadAngle * 0.5f, (float)i / (count - 1)) : 0f;
+            Vector3 dir = Quaternion.Euler(0f, angle, 0f) * forward;
+            ChickenProjectile.SpawnStraight(muzzle, dir, range, damage, projectileSpeed, projectileSize, projectileMaterial, projectilePrefab);
         }
     }
 
@@ -70,5 +69,6 @@ public class LordShotgun : MonoBehaviour
     {
         Gizmos.color = new Color(1f, 0.85f, 0.1f);
         Gizmos.DrawWireSphere(transform.position, range);
+        Gizmos.DrawLine(transform.position + Vector3.up * muzzleHeight, transform.position + Vector3.up * muzzleHeight + transform.forward * range);
     }
 }
