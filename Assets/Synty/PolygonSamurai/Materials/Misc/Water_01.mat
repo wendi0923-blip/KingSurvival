@@ -78,7 +78,10 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 10
     - _DstBlendAlpha: 10
+<<<<<<< Updated upstream:Assets/Synty/PolygonSamurai/Materials/Misc/Water_01.mat
     - _EmissionScaleUI: 0
+=======
+>>>>>>> Stashed changes:Assets/Synty/PolygonFarm/Materials/Misc/PolygonFarm_01_Glass.mat
     - _Enable_Emission: 0
     - _GlossMapScale: 1
     - _Glossiness: 0.594
