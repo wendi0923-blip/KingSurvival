@@ -7,6 +7,7 @@ using UnityEngine.AI;
 /// 시설 생성과 기록. 생성한 시설은 장애물이며, 생성 순간 영주가 겹쳐 있으면 밖으로 밀어낸다.
 /// 경찰 길찾기(NavMesh)에서도 NavMeshObstacle(carve)로 막혀 경찰이 돌아간다.
 /// 다른 시스템은 Instance.Built / FindAll로 지어진 시설을 찾는다.
+/// 허수아비 포탑을 지으면 ScarecrowTurret을 붙여 급습 중 자동 공격하게 한다 (2-3).
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public class FacilityManager : MonoBehaviour
@@ -33,6 +34,10 @@ public class FacilityManager : MonoBehaviour
     [SerializeField] private CharacterController lord;
     [SerializeField] private float pushMargin = 0.1f;
     [SerializeField] private float labelOffset = 0.8f;
+
+    [Header("허수아비 포탑 (2-3)")]
+    [Tooltip("지은 포탑이 함께 쓰는 수치. 플레이 중 바꾸면 바로 반영")]
+    [SerializeField] private ScarecrowTurret.Settings turretSettings = new ScarecrowTurret.Settings();
 
     private readonly List<BuiltFacility> built = new List<BuiltFacility>();
     public IReadOnlyList<BuiltFacility> Built => built;
@@ -80,6 +85,8 @@ public class FacilityManager : MonoBehaviour
         }
         go.name = $"Facility_{data.type}";
         AddNavMeshObstacle(go, data, data.prefab == null);
+        if (data.type == FacilityType.ScarecrowTurret && go.GetComponentInChildren<ScarecrowTurret>() == null)
+            go.AddComponent<ScarecrowTurret>().Init(turretSettings, position);
 
         PushLordOut(position, data.size);
 

@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// 사장 체력 · 체포. 급습이 시작될 때(재도전 포함) 최대로 채우고, 경찰에게 맞으면 줄어든다.
-/// 급습 중 판매점 주변 반경 안에서는 초당 회복한다. 사장 체력 또는 판매점 체력이 0이면 체포: 이동 · 발사를 멈추고 '체포!'를 띄운다.
-/// 판정(2-4)은 아직 없다. 임시로 영업에 돌아가면 체포를 풀고 체력을 채운다. 체력바는 급습 중에만 보인다.
+/// 급습 중 판매점 주변 반경 안에서는 초당 회복한다. 사장 체력이 0이면 체포: 이동 · 발사를 멈추고 '체포!'를 띄운다.
+/// 체포되면 RaidManager가 실패(2-4)로 판정한다. 결과 화면 후 영업으로 돌아가면 체포를 풀고 체력을 채운다. 체력바는 급습 중에만 보인다.
 /// </summary>
 public class LordHealth : MonoBehaviour
 {
@@ -50,8 +50,8 @@ public class LordHealth : MonoBehaviour
 
     void OnStateChanged(GameState prev, GameState next)
     {
-        // 급습 시작: 최대로. 영업 복귀(임시): 체포 해제 + 최대로
-        if (next == GameState.Night || (next == GameState.Day && IsArrested)) ResetHealth();
+        // 급습 시작(재도전 포함): 최대로. 결과 → 영업 복귀: 체포 해제 + 최대로
+        if (next == GameState.Night || next == GameState.Day) ResetHealth();
     }
 
     /// <summary>체력을 최대로 채우고 체포를 푼다.</summary>
@@ -68,17 +68,7 @@ public class LordHealth : MonoBehaviour
 
     void Update()
     {
-        if (!IsNight || IsArrested || salesShop == null) return;
-
-        // 판매점 체력 0(압수)도 임시로 같은 체포 연출
-        if (salesShop.Health <= 0)
-        {
-            health = 0f;
-            Arrest("판매점 체력 0");
-            return;
-        }
-
-        if (health >= maxHealth) return;
+        if (!IsNight || IsArrested || salesShop == null || health >= maxHealth) return;
 
         Vector3 d = transform.position - salesShop.transform.position;
         d.y = 0f;
@@ -90,14 +80,14 @@ public class LordHealth : MonoBehaviour
         if (!IsNight || IsArrested || damage <= 0) return;
 
         health = Mathf.Max(0f, health - damage);
-        if (health <= 0f) Arrest("사장 체력 0");
+        if (health <= 0f) Arrest();
     }
 
-    void Arrest(string reason)
+    void Arrest()
     {
         IsArrested = true;
         if (movement != null) movement.enabled = false;
-        Debug.Log($"[사장] 체포! ({reason}. 패배 판정은 2-4에서 구현)");
+        Debug.Log("[사장] 체포!");
     }
 
     void OnGUI()

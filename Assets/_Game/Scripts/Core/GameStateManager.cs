@@ -43,4 +43,10 @@ public class GameStateManager : MonoBehaviour
         CurrentState = next;
         StateChanged?.Invoke(prev, next);
     }
+
+    /// <summary>다음 차수로 (2-5 급습 성공 후).</summary>
+    public void AdvanceDay()
+    {
+        Day++;
+    }
 }

@@ -42,7 +42,9 @@ public class LordMovement : MonoBehaviour
         float dt = Time.deltaTime;
         Vector3 move = Vector3.zero;
 
-        Vector2 input = ReadInput();
+        // 결과 화면 중에는 움직이지 않는다 (2-4)
+        GameStateManager gsm = GameStateManager.Instance;
+        Vector2 input = gsm != null && gsm.CurrentState == GameState.Result ? Vector2.zero : ReadInput();
         if (input != Vector2.zero)
         {
             float yaw = viewCamera != null ? viewCamera.eulerAngles.y : 0f;

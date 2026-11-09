@@ -64,6 +64,12 @@ public static class HierarchyOrganizer
         }
 
         Scene scene = SceneManager.GetActiveScene();
+        if (FindRoot(scene, "ArtRoot") != null)
+        {
+            // 게임 로직 이관 후에는 루트가 ArtRoot · Stage0~2라서, 이 메뉴가 로직까지 Props로 묶어 버린다
+            EditorUtility.DisplayDialog("히어라키 정리", "게임 로직 이관이 끝난 씬(ArtRoot 있음)에서는 실행하지 않습니다.", "확인");
+            return;
+        }
         if (scene.name != TargetSceneName &&
             !EditorUtility.DisplayDialog("히어라키 정리", $"현재 씬은 '{scene.name}'입니다. (정리 규칙은 {TargetSceneName} 씬 기준)\n규칙에 없는 루트는 전부 {FallbackGroup}로 갑니다. 그래도 진행할까요?", "진행", "취소"))
             return;

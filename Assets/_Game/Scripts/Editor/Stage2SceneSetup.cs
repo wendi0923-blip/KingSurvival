@@ -93,7 +93,7 @@ public static class Stage2SceneSetup
         so.ApplyModifiedPropertiesWithoutUndo();
 
         SetRefs(raid, ("navMeshSurface", surface), ("salesGauge", salesGauge), ("policeSpawner", spawner),
-            ("salesShop", salesShop), ("raidLight", FindDirectionalLight(scene)));
+            ("salesShop", salesShop), ("lordHealth", lordHealth), ("raidLight", FindDirectionalLight(scene)));
 
         Undo.RegisterCreatedObjectUndo(root.gameObject, "Stage2 생성");
 
@@ -102,7 +102,11 @@ public static class Stage2SceneSetup
         Transform coop = stage1.transform.Find("Coop");
         if (coop != null) IgnoreFromNavMesh(coop.gameObject);
         FacilityManager facilityManager = stage1.GetComponentInChildren<FacilityManager>(true);
-        if (facilityManager != null) IgnoreFromNavMesh(facilityManager.gameObject);
+        if (facilityManager != null)
+        {
+            IgnoreFromNavMesh(facilityManager.gameObject);
+            SetTurretMaterial(facilityManager);
+        }
         Transform plantField = stage1.transform.Find("DrugPlantField");
         if (plantField != null) SetupDrugPlants(plantField);
 
@@ -114,6 +118,39 @@ public static class Stage2SceneSetup
         AssetDatabase.SaveAssets();
 
         Debug.Log("[2단계 씬 세팅] 완료. 씬 저장(Ctrl+S)을 잊지 마세요.");
+    }
+
+    /// <summary>
+    /// 메뉴: 영주키우기 > 2단계 포탑 세팅 (2-3)
+    /// 이미 세팅된 씬을 다시 만들지 않고, FacilityManager의 포탑 투사체 재질(노란 치킨)만 연결한다.
+    /// </summary>
+    [MenuItem("영주키우기/2단계 포탑 세팅")]
+    static void SetupTurret()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("2단계 포탑 세팅", "플레이 중에는 실행할 수 없습니다.", "확인");
+            return;
+        }
+
+        FacilityManager facilityManager = Object.FindFirstObjectByType<FacilityManager>(FindObjectsInactive.Include);
+        if (facilityManager == null)
+        {
+            EditorUtility.DisplayDialog("2단계 포탑 세팅", "FacilityManager가 없습니다. 먼저 1단계 씬 세팅을 실행하세요.", "확인");
+            return;
+        }
+
+        SetTurretMaterial(facilityManager);
+        EditorSceneManager.MarkSceneDirty(facilityManager.gameObject.scene);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[2단계 포탑 세팅] 완료. 씬 저장(Ctrl+S)을 잊지 마세요.", facilityManager);
+    }
+
+    static void SetTurretMaterial(FacilityManager facilityManager)
+    {
+        var so = new SerializedObject(facilityManager);
+        so.FindProperty("turretSettings.projectileMaterial").objectReferenceValue = Mat("ChickenProjectile", new Color(1f, 0.85f, 0.1f));
+        so.ApplyModifiedProperties();
     }
 
     static GameObject FindRoot(Scene scene, string name)

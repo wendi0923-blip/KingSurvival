@@ -86,19 +86,19 @@ public class SalesShop : MonoBehaviour
         Sold?.Invoke();
     }
 
-    /// <summary>급습이 시작될 때 체력을 최대로 되돌린다.</summary>
+    /// <summary>급습이 시작될 때와 결과 후 영업으로 돌아갈 때 체력을 최대로 되돌린다.</summary>
     public void ResetHealth()
     {
         Health = maxHealth;
     }
 
-    /// <summary>경찰 공격. 0에서 멈춘다 (압수 판정은 2-4).</summary>
+    /// <summary>경찰 공격. 0에서 멈춘다. 0이면 RaidManager가 압수(실패)로 판정한다.</summary>
     public void TakeDamage(int damage)
     {
         if (Health <= 0 || damage <= 0) return;
 
         Health = Mathf.Max(0, Health - damage);
-        if (Health == 0) Debug.Log("[판매점] 체력 0 (압수 판정은 2-4에서 구현). 급습은 계속됩니다.");
+        if (Health == 0) Debug.Log("[판매점] 체력 0. 압수!");
     }
 
     /// <summary>from에서 가장 가까운 판매점 건물 표면 위치.</summary>

@@ -77,6 +77,16 @@ public class Storehouse : MonoBehaviour
         return true;
     }
 
+    /// <summary>최대 max개, 있는 만큼만 뺀다. 뺀 양을 돌려준다 (2-4 약탈).</summary>
+    public int TakeUpTo(ResourceType type, int max)
+    {
+        int taken = Mathf.Clamp(max, 0, amounts[(int)type]);
+        if (taken <= 0) return 0;
+        amounts[(int)type] -= taken;
+        Changed?.Invoke();
+        return taken;
+    }
+
     /// <summary>모든 종류의 상한을 amount만큼 늘린다 (창고 확장).</summary>
     public void IncreaseCapacity(int amount)
     {
