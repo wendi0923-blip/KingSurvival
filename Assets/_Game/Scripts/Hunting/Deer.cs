@@ -13,6 +13,15 @@ public class Deer : MonoBehaviour
     [SerializeField] private float healthBarHeight = 1.4f;
     [SerializeField] private Vector2 healthBarSize = new Vector2(50f, 7f);
 
+    [Header("애니메이션 (없으면 무시)")]
+    [Tooltip("비우면 자식에서 찾는다")]
+    [SerializeField] private Animator animator;
+    [Tooltip("이동 블렌드 파라미터 (ithappy 닭: Vert 0=대기, 1=이동)")]
+    [SerializeField] private string moveParam = "Vert";
+    [Tooltip("걷기/뛰기 파라미터 (ithappy 닭: State 0=걷기, 1=뛰기)")]
+    [SerializeField] private string stateParam = "State";
+    [SerializeField] private float animDamp = 0.1f;
+
     public bool IsAlive => health > 0;
 
     private HuntingGround ground;
@@ -36,6 +45,26 @@ public class Deer : MonoBehaviour
         idleTimeRange = idleRange;
         moving = false;
         idleTimer = Random.Range(idleRange.x, idleRange.y);
+
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        hasMove = HasParam(moveParam);
+        hasState = HasParam(stateParam);
+        if (hasState) animator.SetFloat(stateParam, 0f);
+    }
+
+    private bool hasMove, hasState;
+
+    bool HasParam(string name)
+    {
+        if (animator == null || string.IsNullOrEmpty(name)) return false;
+        foreach (AnimatorControllerParameter p in animator.parameters)
+            if (p.name == name && p.type == AnimatorControllerParameterType.Float) return true;
+        return false;
+    }
+
+    void LateUpdate()
+    {
+        if (hasMove) animator.SetFloat(moveParam, moving ? 1f : 0f, animDamp, Time.deltaTime);
     }
 
     void Update()

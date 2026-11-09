@@ -117,7 +117,8 @@ public class HarvestNode : MonoBehaviour
     {
         if (visual == null) return;
 
-        float ratio = Mathf.Lerp(minHeightRatio, 1f, (remaining - 1f) / Mathf.Max(1f, maxAmount - 1f));
+        // 수집량이 1이면 줄어들 단계가 없으므로 원래 높이 그대로 보인다
+        float ratio = maxAmount <= 1 ? 1f : Mathf.Lerp(minHeightRatio, 1f, (remaining - 1f) / (maxAmount - 1f));
         visual.localScale = new Vector3(baseScale.x, baseScale.y * ratio, baseScale.z);
         visual.localPosition = new Vector3(basePosition.x, basePosition.y * ratio, basePosition.z);
     }

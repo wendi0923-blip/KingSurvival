@@ -26,6 +26,9 @@ public class HuntingGround : MonoBehaviour
     [Header("닭고기 더미")]
     [SerializeField] private int meatPerDeer = 3;
     [SerializeField] private Material meatMaterial;
+    [Tooltip("비우면 납작한 기본 큐브 (meatMaterial 적용)")]
+    [SerializeField] private GameObject meatPrefab;
+    [SerializeField] private float meatPrefabScale = 1f;
 
     private readonly List<float> respawnTimers = new List<float>();
 
@@ -96,13 +99,25 @@ public class HuntingGround : MonoBehaviour
         go.transform.SetParent(transform, false);
         go.transform.position = new Vector3(position.x, transform.position.y, position.z);
 
-        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject visual;
+        if (meatPrefab != null)
+        {
+            visual = Instantiate(meatPrefab, go.transform, false);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            visual.transform.localScale *= meatPrefabScale;
+            foreach (Collider c in visual.GetComponentsInChildren<Collider>()) Destroy(c);
+        }
+        else
+        {
+            visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(visual.GetComponent<Collider>());
+            visual.transform.SetParent(go.transform, false);
+            visual.transform.localScale = new Vector3(0.6f, 0.3f, 0.6f);
+            visual.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            if (meatMaterial != null) visual.GetComponent<Renderer>().sharedMaterial = meatMaterial;
+        }
         visual.name = "Visual";
-        Destroy(visual.GetComponent<Collider>());
-        visual.transform.SetParent(go.transform, false);
-        visual.transform.localScale = new Vector3(0.6f, 0.3f, 0.6f);
-        visual.transform.localPosition = new Vector3(0f, 0.15f, 0f);
-        if (meatMaterial != null) visual.GetComponent<Renderer>().sharedMaterial = meatMaterial;
 
         go.AddComponent<HarvestNode>().Configure(ResourceType.ChickenMeat, meatPerDeer, 0f, visual.transform, false);
     }
