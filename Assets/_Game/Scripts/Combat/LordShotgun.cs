@@ -29,12 +29,17 @@ public class LordShotgun : MonoBehaviour
 
     [Header("참조 (비우면 같은 오브젝트에서 찾음)")]
     [SerializeField] private LordHealth health;
+    [Tooltip("급습(밤)일 때만 보이는 총 모델")]
+    [SerializeField] private GameObject gunVisual;
 
     private float cooldown;
+    private bool armed;
+    private CharacterAnim anim;
 
     void Start()
     {
         if (health == null) health = GetComponent<LordHealth>();
+        anim = GetComponent<CharacterAnim>();
     }
 
     void Update()
@@ -42,7 +47,14 @@ public class LordShotgun : MonoBehaviour
         cooldown -= Time.deltaTime;
 
         GameStateManager gsm = GameStateManager.Instance;
-        if (gsm == null || gsm.CurrentState != GameState.Night) return;
+        bool night = gsm != null && gsm.CurrentState == GameState.Night;
+        if (gunVisual != null && gunVisual.activeSelf != night) gunVisual.SetActive(night);
+        if (night != armed)
+        {
+            armed = night;
+            if (anim != null) anim.SetArmed(night);
+        }
+        if (!night) return;
         if (health != null && health.IsArrested) return;
         if (cooldown > 0f) return;
         if (Police.FindNearest(transform.position, range) == null) return;
@@ -53,6 +65,7 @@ public class LordShotgun : MonoBehaviour
 
     void Fire()
     {
+        if (anim != null) anim.Trigger("Fire");
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
         Vector3 forward = transform.forward;
 

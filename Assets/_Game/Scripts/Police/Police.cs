@@ -19,6 +19,8 @@ public class Police : MonoBehaviour
     [SerializeField] private float repathInterval = 0.25f;
     [Tooltip("투사체가 노리는 높이")]
     [SerializeField] private float aimHeight = 1f;
+    [Tooltip("쓰러지는 애니메이션을 보여 준 뒤 사라지는 시간 (애니메이션 없으면 바로 사라짐)")]
+    [SerializeField] private float deathRemoveDelay = 1.5f;
 
     public bool IsAlive => health > 0;
     public PoliceData Data => data;
@@ -32,6 +34,7 @@ public class Police : MonoBehaviour
     private bool useFallback;
     private float attackCooldown;
     private float repathTimer;
+    private CharacterAnim anim;
 
     void OnEnable() => all.Add(this);
     void OnDisable() => all.Remove(this);
@@ -42,6 +45,8 @@ public class Police : MonoBehaviour
         health = data.maxHealth;
         shop = targetShop;
         lord = targetLord;
+        anim = GetComponentInChildren<CharacterAnim>();
+        if (anim != null) anim.SetArmed(true);
 
         agent = GetComponent<NavMeshAgent>();
         if (agent == null) agent = gameObject.AddComponent<NavMeshAgent>();
@@ -90,7 +95,10 @@ public class Police : MonoBehaviour
             if (attackCooldown > 0f) return;
 
             attackCooldown = data.attackInterval;
-            if (targetLord) lord.TakeDamage(data.attackDamage);
+            if (anim != null) anim.Trigger("Fire");
+            if (data.ranged)
+                PoliceBullet.Fire(transform.position + Vector3.up * data.muzzleHeight, targetLord ? lord : null, targetLord ? null : shop, targetPoint, data);
+            else if (targetLord) lord.TakeDamage(data.attackDamage);
             else shop.TakeDamage(data.attackDamage);
             return;
         }
@@ -141,7 +149,23 @@ public class Police : MonoBehaviour
         if (!IsAlive) return;
 
         health = Mathf.Max(0, health - damage);
-        if (health <= 0) Destroy(gameObject);
+        if (health > 0)
+        {
+            if (anim != null) anim.Trigger("Hit");
+            return;
+        }
+
+        // 죽으면 바로 목록에서 빠지고, 쓰러지는 동작을 보여 준 뒤 사라진다
+        all.Remove(this);
+        if (anim == null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        anim.SetDead(true);
+        Stop();
+        if (agent != null) agent.enabled = false;
+        Destroy(gameObject, deathRemoveDelay);
     }
 
     /// <summary>range 안에서 가장 가까운 살아 있는 경찰. 없으면 null (사장 샷건 · 2-3 포탑 공용).</summary>

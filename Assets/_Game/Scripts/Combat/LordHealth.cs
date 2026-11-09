@@ -62,6 +62,8 @@ public class LordHealth : MonoBehaviour
 
         IsArrested = false;
         if (movement != null) movement.enabled = true;
+        CharacterAnim anim = GetComponent<CharacterAnim>();
+        if (anim != null) anim.SetDead(false);
     }
 
     static bool IsNight => GameStateManager.Instance != null && GameStateManager.Instance.CurrentState == GameState.Night;
@@ -81,12 +83,19 @@ public class LordHealth : MonoBehaviour
 
         health = Mathf.Max(0f, health - damage);
         if (health <= 0f) Arrest();
+        else
+        {
+            CharacterAnim anim = GetComponent<CharacterAnim>();
+            if (anim != null) anim.Trigger("Hit");
+        }
     }
 
     void Arrest()
     {
         IsArrested = true;
         if (movement != null) movement.enabled = false;
+        CharacterAnim anim = GetComponent<CharacterAnim>();
+        if (anim != null) anim.SetDead(true);
         Debug.Log("[사장] 체포!");
     }
 

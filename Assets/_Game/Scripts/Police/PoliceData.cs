@@ -17,6 +17,14 @@ public class PoliceData : ScriptableObject
     public float detectRange = 3f;
     [Tooltip("판매점(벽면)·사장까지 이 거리 안이면 멈추고 공격")]
     public float attackRange = 1.5f;
+    [Header("총 쏘기")]
+    [Tooltip("켜면 공격할 때 총알이 날아가서 맞아야 피해를 준다. 끄면 근접 즉시 피해")]
+    public bool ranged = true;
+    public float bulletSpeed = 18f;
+    [Tooltip("총알이 나가는 높이")]
+    public float muzzleHeight = 1.2f;
+    [Tooltip("비우면 작은 노란 구체")]
+    public GameObject bulletPrefab;
     public Material material;
     [Tooltip("비우면 임시 파란 캡슐")]
     public GameObject prefab;

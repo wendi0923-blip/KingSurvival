@@ -17,6 +17,14 @@ public class ChickenProjectile : MonoBehaviour
     [Tooltip("이 시간이 지나면 그냥 사라짐 (안전장치)")]
     [SerializeField] private float maxLifetime = 5f;
 
+    [Header("직선 탄 보정 (사장 샷건)")]
+    [Tooltip("이 거리 안의 경찰 쪽으로 방향을 살짝 꺾는다. 0이면 보정 없음")]
+    [SerializeField] private float assistRange = 6f;
+    [Tooltip("진행 방향 기준 이 각도(좌우 각각) 안의 경찰만 보정 대상")]
+    [SerializeField] private float assistAngle = 35f;
+    [Tooltip("초당 꺾는 최대 각도")]
+    [SerializeField] private float assistTurnSpeed = 240f;
+
     private Police target;
     private bool homing;
     private Vector3 direction;
@@ -115,6 +123,8 @@ public class ChickenProjectile : MonoBehaviour
 
     void UpdateStraight()
     {
+        ApplyAssist();
+
         // 이번 프레임 이동 구간에 닿은 첫 경찰 (빠른 투사체도 건너뛰지 않게 선분 기준)
         float step = Mathf.Min(speed * Time.deltaTime, maxDistance - travelled);
         Vector3 start = transform.position;
@@ -141,5 +151,32 @@ public class ChickenProjectile : MonoBehaviour
         transform.position = start + direction * step;
         travelled += step;
         if (travelled >= maxDistance) Destroy(gameObject);
+    }
+
+    /// <summary>앞쪽 일정 각도 안의 가장 가까운 경찰 쪽으로 진행 방향을 조금씩 꺾는다.</summary>
+    void ApplyAssist()
+    {
+        if (assistRange <= 0f) return;
+
+        Vector3 pos = transform.position;
+        Police best = null;
+        float bestSqr = assistRange * assistRange;
+        foreach (Police p in Police.All)
+        {
+            if (!p.IsAlive) continue;
+            Vector3 d = p.transform.position - pos;
+            d.y = 0f;
+            float sqr = d.sqrMagnitude;
+            if (sqr > bestSqr || sqr < 0.0001f) continue;
+            if (Vector3.Angle(direction, d) > assistAngle) continue;
+            bestSqr = sqr;
+            best = p;
+        }
+        if (best == null) return;
+
+        Vector3 to = best.transform.position - pos;
+        to.y = 0f;
+        direction = Vector3.RotateTowards(direction, to.normalized, assistTurnSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f).normalized;
+        transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
     }
 }

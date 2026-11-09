@@ -17,7 +17,11 @@ MonoBehaviour:
   moveSpeed: 2.5
   attackDamage: 5
   attackInterval: 1
-  detectRange: 3
-  attackRange: 1.5
+  detectRange: 8
+  attackRange: 6
+  ranged: 1
+  bulletSpeed: 18
+  muzzleHeight: 1.2
+  bulletPrefab: {fileID: 0}
   material: {fileID: 2100000, guid: f2681dc1466e17c458c7b5abd9c589a5, type: 2}
-  prefab: {fileID: 0}
+  prefab: {fileID: 4358590267334932944, guid: dd2fb1c7d7bbe044fbe63f1306b9a164, type: 3}

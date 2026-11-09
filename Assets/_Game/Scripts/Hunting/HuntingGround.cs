@@ -24,7 +24,13 @@ public class HuntingGround : MonoBehaviour
     [SerializeField] private Material deerMaterial;
 
     [Header("닭고기 더미")]
-    [SerializeField] private int meatPerDeer = 3;
+    [Tooltip("닭 한 마리당 떨어지는 닭고기 개수 (최소, 최대). 하나당 1개씩 수집")]
+    [SerializeField] private Vector2Int meatDropRange = new Vector2Int(2, 3);
+    [Tooltip("잡은 위치에서 흩어지는 거리 (최소, 최대)")]
+    [SerializeField] private Vector2 scatterDistance = new Vector2(0.5f, 1.2f);
+    [Tooltip("튀어 나가는 시간과 높이")]
+    [SerializeField] private float dropTime = 0.35f;
+    [SerializeField] private float dropHeight = 0.6f;
     [SerializeField] private Material meatMaterial;
     [Tooltip("비우면 납작한 기본 큐브 (meatMaterial 적용)")]
     [SerializeField] private GameObject meatPrefab;
@@ -58,7 +64,15 @@ public class HuntingGround : MonoBehaviour
 
     public void OnDeerKilled(Vector3 position)
     {
-        SpawnMeat(position);
+        int count = Random.Range(meatDropRange.x, meatDropRange.y + 1);
+        float baseAngle = Random.Range(0f, 360f);
+        for (int i = 0; i < count; i++)
+        {
+            // 고르게 나눈 각도에 약간의 흔들림을 줘서 한 자리에 겹치지 않게
+            float angle = baseAngle + 360f / count * i + Random.Range(-25f, 25f);
+            Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * Random.Range(scatterDistance.x, scatterDistance.y);
+            SpawnMeat(position, position + offset);
+        }
         respawnTimers.Add(respawnTime);
     }
 
@@ -93,7 +107,7 @@ public class HuntingGround : MonoBehaviour
         deer.Init(this, deerHealth, deerSpeed, idleTimeRange);
     }
 
-    void SpawnMeat(Vector3 position)
+    void SpawnMeat(Vector3 from, Vector3 position)
     {
         GameObject go = new GameObject("ChickenMeatPile");
         go.transform.SetParent(transform, false);
@@ -119,7 +133,8 @@ public class HuntingGround : MonoBehaviour
         }
         visual.name = "Visual";
 
-        go.AddComponent<HarvestNode>().Configure(ResourceType.ChickenMeat, meatPerDeer, 0f, visual.transform, false);
+        go.AddComponent<HarvestNode>().Configure(ResourceType.ChickenMeat, 1, 0f, visual.transform, false);
+        StartCoroutine(DropArc(go.transform, new Vector3(from.x, transform.position.y, from.z), go.transform.position));
     }
 
     void OnDrawGizmos()
@@ -127,5 +142,19 @@ public class HuntingGround : MonoBehaviour
         Gizmos.color = new Color(0.8f, 0.5f, 0.2f);
         Gizmos.matrix = transform.localToWorldMatrix;
         Gizmos.DrawWireCube(Vector3.zero, new Vector3(areaSize.x, 0.1f, areaSize.y));
+    }
+
+    /// <summary>잡은 자리에서 떨어질 자리까지 작은 포물선으로 튀어 나간다.</summary>
+    System.Collections.IEnumerator DropArc(Transform t, Vector3 start, Vector3 end)
+    {
+        float time = 0f;
+        while (t != null && time < dropTime)
+        {
+            time += Time.deltaTime;
+            float k = Mathf.Clamp01(time / Mathf.Max(0.01f, dropTime));
+            t.position = Vector3.Lerp(start, end, k) + Vector3.up * (4f * dropHeight * k * (1f - k));
+            yield return null;
+        }
+        if (t != null) t.position = end;
     }
 }
