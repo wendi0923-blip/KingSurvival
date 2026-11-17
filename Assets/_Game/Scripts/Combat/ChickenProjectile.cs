@@ -53,6 +53,7 @@ public class ChickenProjectile : MonoBehaviour
         direction.y = 0f;
         p.direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
         p.maxDistance = range;
+        p.transform.rotation = Quaternion.LookRotation(p.direction, Vector3.up);
         return p;
     }
 
@@ -119,6 +120,7 @@ public class ChickenProjectile : MonoBehaviour
         }
 
         transform.position += to.normalized * step;
+        transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
     }
 
     void UpdateStraight()

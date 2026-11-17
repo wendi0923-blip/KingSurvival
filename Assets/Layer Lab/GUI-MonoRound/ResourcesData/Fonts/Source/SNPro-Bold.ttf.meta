@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: f6406a71c3cd64766bb71872bd1b3103
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - SN Pro
+  fallbackFontReferences: []
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 29326
+  packageName: GUI - Mono Round
+  packageVersion: 2.1.4
+  assetPath: Assets/Layer Lab/GUI-MonoRound/ResourcesData/Fonts/Source/SNPro-Bold.ttf
+  uploadId: 993912

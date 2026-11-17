@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: "\uD5C8\uC218\uC544\uBE44 \uD3EC\uD0D1"
   size: {x: 1.5, y: 3, z: 1.5}
   material: {fileID: 2100000, guid: 21924e24cecc65b42b43c51c9c9455c9, type: 2}
-  prefab: {fileID: 0}
+  prefab: {fileID: 5379486863813287843, guid: 94ceeca82b9ca004cbaef9171fcd3032, type: 3}

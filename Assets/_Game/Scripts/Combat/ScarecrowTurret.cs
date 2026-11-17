@@ -57,6 +57,12 @@ public class ScarecrowTurret : MonoBehaviour
 
         if (target == null || !target.IsAlive || FlatDistance(target.transform.position) > settings.range)
             target = Police.FindNearest(Ground, settings.range);
+        if (target != null)
+        {
+            Vector3 look = target.transform.position - transform.position;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(look, Vector3.up);
+        }
         if (target == null || cooldown > 0f) return;
 
         cooldown = settings.attackInterval;

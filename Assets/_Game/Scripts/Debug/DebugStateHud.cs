@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -28,6 +28,8 @@ public class DebugStateHud : MonoBehaviour
     [SerializeField] private LordHealth lordHealth;
     [Tooltip("판매점 체력 표시용. 비우면 씬에서 찾음")]
     [SerializeField] private SalesShop salesShop;
+    [Tooltip("지정하면 OnGUI 대신 이 UI 텍스트(왼쪽 위 임시 패널)에 표시")]
+    [SerializeField] private UnityEngine.UI.Text panelText;
 
     private GUIStyle style;
 
@@ -68,14 +70,26 @@ public class DebugStateHud : MonoBehaviour
         Debug.Log($"[GameState] {StateName(prev)} → {StateName(next)} ({GameStateManager.Instance.Day}차)");
     }
 
+    void LateUpdate()
+    {
+        if (panelText != null && GameStateManager.Instance != null) panelText.text = BuildText();
+    }
+
     void OnGUI()
     {
-        GameStateManager gsm = GameStateManager.Instance;
-        if (gsm == null) return;
+        if (panelText != null || GameStateManager.Instance == null) return;
 
         style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft };
         style.fontSize = fontSize;
 
+        string text = BuildText();
+        Vector2 size = style.CalcSize(new GUIContent(text));
+        GUI.Box(new Rect(screenPosition, size + new Vector2(10f, 6f)), text, style);
+    }
+
+    string BuildText()
+    {
+        GameStateManager gsm = GameStateManager.Instance;
         string text = $"상태: {StateName(gsm.CurrentState)}\n차수: {gsm.Day}차";
         if (wallet != null) text += $"\n골드: {wallet.Gold}";
         if (backpack != null) text += "\n등짐: " + ResourceLine(false, t => $"{backpack.Get(t)}/{backpack.Capacity(t)}");
@@ -84,8 +98,7 @@ public class DebugStateHud : MonoBehaviour
         if (lordHealth != null) text += $"\n사장 체력: {lordHealth.Health}/{lordHealth.MaxHealth}" + (lordHealth.IsArrested ? " 체포" : "");
         if (salesShop != null) text += $"\n판매점 체력: {salesShop.Health}/{salesShop.MaxHealth}";
         text += $"\n[{dayKey} 영업 / {nightKey} 급습 / {resultKey} 결과 / {addGoldKey} 골드+{debugGoldAmount}]";
-        Vector2 size = style.CalcSize(new GUIContent(text));
-        GUI.Box(new Rect(screenPosition, size + new Vector2(10f, 6f)), text, style);
+        return text;
     }
 
     static string ResourceLine(bool storedOnly, System.Func<ResourceType, string> value)
