@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 /// <summary>
@@ -28,6 +29,9 @@ public class Kitchen : MonoBehaviour
     [SerializeField] private float labelHeight = 3.8f;
     [SerializeField] private Vector2 barSize = new Vector2(90f, 10f);
     [SerializeField] private Color barColor = new Color(0.95f, 0.6f, 0.2f);
+
+    // 치킨 제작 성공 이벤트
+    public event System.Action ChickenCrafted;
 
     public int Level => 1 + upgradeCount;
     public float CraftTime => craftTime * Multiplier;
@@ -80,6 +84,9 @@ public class Kitchen : MonoBehaviour
             status = "MAX";
             return;
         }
+
+        // 치킨 제작 성공 이벤트
+        ChickenCrafted?.Invoke();
 
         IsCrafting = false;
         elapsed = 0f;

@@ -66,6 +66,10 @@ public class LordShotgun : MonoBehaviour
     void Fire()
     {
         if (anim != null) anim.Trigger("Fire");
+
+        // 치킨총 발사 효과음
+        SFXManager.Instance?.PlayChickenGunSFX();
+
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
         Vector3 forward = transform.forward;
 

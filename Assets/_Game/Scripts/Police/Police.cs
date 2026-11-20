@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -155,13 +156,16 @@ public class Police : MonoBehaviour
             return;
         }
 
-        // 죽으면 바로 목록에서 빠지고, 쓰러지는 동작을 보여 준 뒤 사라진다
+        // 죽으면 바로 목록에서 빠지고, 사망 효과음을 재생한다
         all.Remove(this);
+        SFXManager.Instance?.PlayPoliceDeathSFX();
+
         if (anim == null)
         {
             Destroy(gameObject);
             return;
         }
+
         anim.SetDead(true);
         Stop();
         if (agent != null) agent.enabled = false;

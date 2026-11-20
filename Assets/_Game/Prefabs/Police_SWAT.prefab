@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7773308029595573575}
   - component: {fileID: 7125364092179235752}
+  - component: {fileID: -5128289691753705955}
+  - component: {fileID: 1934969850244247457}
   m_Layer: 0
   m_Name: Police_SWAT
   m_TagString: Untagged
@@ -52,6 +54,45 @@ MonoBehaviour:
   hitMinInterval: 3
   attackMinInterval: 1.2
   gatherMinInterval: 1.5
+--- !u!114 &-5128289691753705955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4358590267334932944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bcfe993afdefa4da2b7a7012195b7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChickenSparkEffect
+  chickenPrefabs:
+  - {fileID: 4880677691301771025, guid: 7740510c9267bb54abf800184c1bc394, type: 3}
+  spawnCount: 12
+  spawnOffset: {x: 0, y: 1, z: 0}
+  launchForce: 5
+  upwardForce: 3
+  randomTorque: 8
+  lifeTime: 3
+--- !u!114 &1934969850244247457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4358590267334932944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff220d286ab659e4198f42b10aa9b924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PoliceWhiteBurst
+  particleCount: 28
+  burstHeight: 1
+  burstRadius: 0.25
+  particleSpeed: 2.5
+  particleSize: 0.45
+  particleLifetime: 0.75
+  hideModelImmediately: 1
 --- !u!1001 &256533337894711768
 PrefabInstance:
   m_ObjectHideFlags: 0

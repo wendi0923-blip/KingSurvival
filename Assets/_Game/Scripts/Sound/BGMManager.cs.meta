@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: f14b126fe2ad1b74dae24371f1d388b8
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - dayBGM: {fileID: 8300000, guid: fdd5bded7465b1640b6592400252099b, type: 3}
+  - nightBGM: {fileID: 8300000, guid: 651d685c64303c4418c9b4c62fefe279, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

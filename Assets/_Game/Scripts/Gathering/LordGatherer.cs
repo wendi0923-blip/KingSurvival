@@ -34,7 +34,11 @@ public class LordGatherer : MonoBehaviour
 
         timer -= gatherInterval;
         ResourceType type = target.Resource;
-        if (target.TryHarvest()) backpack.TryAdd(type);
+        if (target.TryHarvest() && backpack.TryAdd(type))
+        {
+            if (type == ResourceType.DrugPlant)
+                SFXManager.Instance?.PlayDrugPlantGatherSFX();
+        }
     }
 
     HarvestNode FindNearest()

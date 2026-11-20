@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,6 +11,9 @@ public class Deer : MonoBehaviour
 {
     static readonly List<Deer> all = new List<Deer>();
     public static IReadOnlyList<Deer> All => all;
+
+    // 사슴 사망 이벤트
+    public static event Action DeerDied;
 
     [SerializeField] private float healthBarHeight = 1.4f;
     [SerializeField] private Vector2 healthBarSize = new Vector2(50f, 7f);
@@ -44,37 +49,50 @@ public class Deer : MonoBehaviour
         moveSpeed = speed;
         idleTimeRange = idleRange;
         moving = false;
-        idleTimer = Random.Range(idleRange.x, idleRange.y);
+        idleTimer = UnityEngine.Random.Range(idleRange.x, idleRange.y);
 
-        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
         hasMove = HasParam(moveParam);
         hasState = HasParam(stateParam);
-        if (hasState) animator.SetFloat(stateParam, 0f);
+
+        if (hasState)
+            animator.SetFloat(stateParam, 0f);
     }
 
     private bool hasMove, hasState;
 
     bool HasParam(string name)
     {
-        if (animator == null || string.IsNullOrEmpty(name)) return false;
+        if (animator == null || string.IsNullOrEmpty(name))
+            return false;
+
         foreach (AnimatorControllerParameter p in animator.parameters)
-            if (p.name == name && p.type == AnimatorControllerParameterType.Float) return true;
+        {
+            if (p.name == name && p.type == AnimatorControllerParameterType.Float)
+                return true;
+        }
+
         return false;
     }
 
     void LateUpdate()
     {
-        if (hasMove) animator.SetFloat(moveParam, moving ? 1f : 0f, animDamp, Time.deltaTime);
+        if (hasMove)
+            animator.SetFloat(moveParam, moving ? 1f : 0f, animDamp, Time.deltaTime);
     }
 
     void Update()
     {
-        if (ground == null || !IsAlive) return;
+        if (ground == null || !IsAlive)
+            return;
 
         if (!moving)
         {
             idleTimer -= Time.deltaTime;
-            if (idleTimer > 0f) return;
+            if (idleTimer > 0f)
+                return;
 
             destination = ground.RandomPoint();
             moving = true;
@@ -82,12 +100,14 @@ public class Deer : MonoBehaviour
 
         Vector3 to = destination - transform.position;
         to.y = 0f;
+
         float step = moveSpeed * Time.deltaTime;
+
         if (to.magnitude <= step)
         {
             transform.position = new Vector3(destination.x, transform.position.y, destination.z);
             moving = false;
-            idleTimer = Random.Range(idleTimeRange.x, idleTimeRange.y);
+            idleTimer = UnityEngine.Random.Range(idleTimeRange.x, idleTimeRange.y);
             return;
         }
 
@@ -97,20 +117,38 @@ public class Deer : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (!IsAlive) return;
+        if (!IsAlive)
+            return;
 
         health = Mathf.Max(0, health - damage);
-        if (health > 0) return;
 
-        if (ground != null) ground.OnDeerKilled(transform.position);
+        if (health > 0)
+            return;
+
+        if (ground != null)
+            ground.OnDeerKilled(transform.position);
+
+        // 사슴 사망 이벤트
+        DeerDied?.Invoke();
+
         Destroy(gameObject);
     }
 
     void OnGUI()
     {
-        if (!IsAlive || health >= maxHealth) return;
-        if (!DebugWorldGui.WorldToGui(transform.position + Vector3.up * healthBarHeight, out Vector2 p)) return;
+        if (!IsAlive || health >= maxHealth)
+            return;
 
-        DebugWorldGui.Bar(p, healthBarSize, (float)health / maxHealth, new Color(0.9f, 0.25f, 0.2f));
+        if (!DebugWorldGui.WorldToGui(
+            transform.position + Vector3.up * healthBarHeight,
+            out Vector2 p))
+            return;
+
+        DebugWorldGui.Bar(
+            p,
+            healthBarSize,
+            (float)health / maxHealth,
+            new Color(0.9f, 0.25f, 0.2f)
+        );
     }
 }

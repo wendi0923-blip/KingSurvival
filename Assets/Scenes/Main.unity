@@ -2616,6 +2616,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4236776186026278, guid: fd077f63412b45d41b2e723dc862ff50, type: 3}
   m_PrefabInstance: {fileID: 172590571}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &195683191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 195683193}
+  - component: {fileID: 195683192}
+  m_Layer: 0
+  m_Name: DamageVignetteManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &195683192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195683191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ea8470e54f89e94fa39544a19113ddf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageVignette
+  lordHealth: {fileID: 0}
+  salesShop: {fileID: 0}
+  vignetteColor: {r: 1, g: 0.02, b: 0.02, a: 1}
+  peakAlpha: 0.65
+  fadeInDuration: 0.12
+  fadeOutDuration: 0.85
+  innerRadius: 0.55
+  textureSize: 512
+--- !u!4 &195683193
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195683191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.39182, y: -0, z: -13.86138}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &204579017
 GameObject:
   m_ObjectHideFlags: 0
@@ -7690,6 +7742,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4108435219782172, guid: 17f62eefbfea0bf44a08d7be65339372, type: 3}
   m_PrefabInstance: {fileID: 668203737}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &500971721
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 500971723}
+  - component: {fileID: 500971722}
+  m_Layer: 0
+  m_Name: BGMManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &500971722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500971721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14b126fe2ad1b74dae24371f1d388b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BGMManager
+  dayBGM: {fileID: 8300000, guid: 7635431be1e46174fb72868d7e513350, type: 3}
+  nightBGM: {fileID: 8300000, guid: c662ea4669141d04889b2dbf1d70f959, type: 3}
+  volume: 0.5
+  fadeDuration: 1.5
+--- !u!4 &500971723
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500971721}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.39186, y: 0, z: -13.86135}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &507237059
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19309,6 +19409,61 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4236776186026278, guid: fd077f63412b45d41b2e723dc862ff50, type: 3}
   m_PrefabInstance: {fileID: 1259001431}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1265813630
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1265813632}
+  - component: {fileID: 1265813631}
+  m_Layer: 0
+  m_Name: SFXManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1265813631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265813630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8791101d8c7a22446968de236c750723, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXManager
+  chickenDeathSFX: {fileID: 8300000, guid: f51734ed1d1da644aacde8fb94f8b99b, type: 3}
+  chickenSellSFX: {fileID: 8300000, guid: f6929746b918cfc43aae1a51073855fb, type: 3}
+  chickenCraftSFX: {fileID: 8300000, guid: 222b8e2f1ec76d846bd5cef9ba4f74f6, type: 3}
+  scarecrowBuildSFX: {fileID: 8300000, guid: 69971282fdff35c42af2580baabbcb1b, type: 3}
+  chickenGunSFX: {fileID: 8300000, guid: fb79f4ee72f3d184ab73f710ea6c1284, type: 3}
+  drugPlantGatherSFX: {fileID: 8300000, guid: 3db18cecb8610884c8fc884ed7077968, type: 3}
+  policeDeathSFX: {fileID: 8300000, guid: 6897bf66559e0614da1da11d358f737b, type: 3}
+  volume: 0.8
+  audioSource: {fileID: 0}
+  salesShop: {fileID: 861470586}
+  kitchen: {fileID: 1510199851}
+--- !u!4 &1265813632
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265813630}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.39186, y: 0, z: -13.86135}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1272292479
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32181,3 +32336,6 @@ SceneRoots:
   - {fileID: 1131937439}
   - {fileID: 1505251789}
   - {fileID: 1321159785}
+  - {fileID: 195683193}
+  - {fileID: 500971723}
+  - {fileID: 1265813632}
