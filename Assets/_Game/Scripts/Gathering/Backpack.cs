@@ -18,6 +18,8 @@ public class Backpack : MonoBehaviour
         public Material itemMaterial;
         [Tooltip("비우면 납작한 기본 큐브")]
         public GameObject itemPrefab;
+        [Tooltip("이 종류 한 개의 쌓이는 높이. 0이면 itemSize.y")]
+        public float itemHeight;
     }
 
     [Header("상한")]
@@ -118,8 +120,9 @@ public class Backpack : MonoBehaviour
         }
 
         item.name = $"{type}_{stack.Count}";
-        float step = itemSize.y + itemGap;
-        item.transform.localPosition = new Vector3(0f, stack.Count * step + itemSize.y * 0.5f, 0f);
+        float h = slot != null && slot.itemHeight > 0f ? slot.itemHeight : itemSize.y;
+        float step = h + itemGap;
+        item.transform.localPosition = new Vector3(0f, stack.Count * step + h * 0.5f, 0f);
         item.transform.localRotation = Quaternion.identity;
         stack.Add(item);
     }

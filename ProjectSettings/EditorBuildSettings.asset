@@ -5,9 +5,18 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Main.unity
+    guid: fae9c7370373ede499eec6fbae0fd888
+  - enabled: 1
+    path: Assets/Scenes/Intro_Story.unity
+    guid: 8f43e8c0b06ff6548aaefd42f410bd61
+  - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: 1cabf165edcdc03478f87708fab08ac6
+  - enabled: 1
+    path: Assets/Scenes/Game.unity
+    guid: 6dfdcaa242bf846469849e9935ff749a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
