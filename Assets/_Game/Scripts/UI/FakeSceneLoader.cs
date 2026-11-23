@@ -5,12 +5,38 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 공용 로딩 화면. Load(씬이름)을 부르면 로딩 패널을 띄우고 페이크 로딩 후 씬을 넘긴다.
-/// 실제 씬 로드는 뒤에서 비동기로 진행하고, 표시용 진행률은 fakeLoadDuration 동안 채운다.
-/// 실제 로드가 더 오래 걸리면 99%에서 기다렸다가 넘어간다.
+/// 페이크 로딩.
+/// - 다른 씬에서 FakeSceneLoader.LoadWithLoadingScene("목표씬")을 부르면 Loading 씬으로 넘어간다.
+/// - Loading 씬에 있는 FakeSceneLoader(startOnSceneLoad 켬)가 목표 씬을 뒤에서 불러오고,
+///   fakeLoadDuration 동안 진행률을 채운 뒤 넘어간다. 실제 로드가 더 오래 걸리면 99%에서 기다린다.
+/// - Load(씬이름)를 직접 부르면 같은 씬 안의 loadingPanel을 띄워서 로딩한다(패널 방식).
 /// </summary>
 public class FakeSceneLoader : MonoBehaviour
 {
+    public const string DefaultLoadingScene = "Loading";
+
+    /// <summary>Loading 씬이 다음에 불러올 씬.</summary>
+    public static string PendingScene { get; private set; }
+
+    /// <summary>Loading 씬을 거쳐 targetScene으로 이동한다.</summary>
+    public static bool LoadWithLoadingScene(string targetScene, string loadingScene = DefaultLoadingScene)
+    {
+        if (!Application.CanStreamedLevelBeLoaded(loadingScene))
+        {
+            Debug.LogError($"[FakeSceneLoader] 로딩 씬 '{loadingScene}'을 불러올 수 없습니다. Build Settings를 확인하세요.");
+            return false;
+        }
+        PendingScene = targetScene;
+        SceneManager.LoadScene(loadingScene);
+        return true;
+    }
+
+    [Header("Loading 씬용")]
+    [Tooltip("켜면 씬이 열리자마자 PendingScene을 불러온다 (Loading 씬에서 켠다)")]
+    [SerializeField] private bool startOnSceneLoad = false;
+    [Tooltip("Loading 씬을 단독으로 플레이했을 때 넘어갈 씬 (테스트용)")]
+    [SerializeField] private string fallbackScene = "Intro_Story";
+
     [Header("페이크 로딩")]
     [Tooltip("로딩 바가 다 차는 데 걸리는 시간(초)")]
     [SerializeField] private float fakeLoadDuration = 2.5f;
@@ -20,6 +46,7 @@ public class FakeSceneLoader : MonoBehaviour
     [SerializeField] private float holdAtFull = 0.15f;
 
     [Header("UI 연결")]
+    [Tooltip("패널 방식일 때만 사용. Loading 씬에서는 비워 둬도 된다")]
     [SerializeField] private GameObject loadingPanel;
     [SerializeField] private Slider progressBar;
     [SerializeField] private TMP_Text percentText;
@@ -33,7 +60,16 @@ public class FakeSceneLoader : MonoBehaviour
 
     private void Awake()
     {
-        if (loadingPanel != null) loadingPanel.SetActive(false);
+        if (loadingPanel != null && !startOnSceneLoad) loadingPanel.SetActive(false);
+        SetProgress(0f);
+    }
+
+    private void Start()
+    {
+        if (!startOnSceneLoad) return;
+        string target = string.IsNullOrEmpty(PendingScene) ? fallbackScene : PendingScene;
+        PendingScene = null;
+        Load(target);
     }
 
     /// <summary>로딩을 시작한다. 이미 로딩 중이거나 씬을 못 찾으면 false.</summary>
