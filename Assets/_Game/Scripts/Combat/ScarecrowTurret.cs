@@ -25,6 +25,8 @@ public class ScarecrowTurret : MonoBehaviour
         public GameObject projectilePrefab;
         [Tooltip("발사 높이 (바닥 기준)")]
         public float muzzleHeight = 2f;
+        [Tooltip("쏘는 동안 빙글빙글 도는 속도 (도/초). 0이면 목표를 바라봄")]
+        public float spinSpeed = 540f;
     }
 
     [SerializeField] private Settings settings = new Settings();
@@ -59,9 +61,16 @@ public class ScarecrowTurret : MonoBehaviour
             target = Police.FindNearest(Ground, settings.range);
         if (target != null)
         {
-            Vector3 look = target.transform.position - transform.position;
-            look.y = 0f;
-            if (look.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(look, Vector3.up);
+            if (settings.spinSpeed > 0f)
+            {
+                transform.Rotate(0f, settings.spinSpeed * Time.deltaTime, 0f, Space.World);
+            }
+            else
+            {
+                Vector3 look = target.transform.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(look, Vector3.up);
+            }
         }
         if (target == null || cooldown > 0f) return;
 

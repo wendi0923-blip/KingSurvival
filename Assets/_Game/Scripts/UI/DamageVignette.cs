@@ -15,15 +15,19 @@ public class DamageVignette : MonoBehaviour
 
     [Header("화면 효과")]
     [SerializeField] private Color vignetteColor = new Color(1f, 0.02f, 0.02f);
+    [Tooltip("hit at full HP: peak alpha (faint)")]
     [Range(0f, 1f)]
-    [SerializeField] private float peakAlpha = 0.65f;
+    [SerializeField] private float peakAlphaAtFullHealth = 0.18f;
+    [Tooltip("hit near 0 HP: peak alpha (strong)")]
+    [Range(0f, 1f)]
+    [SerializeField] private float peakAlphaAtLowHealth = 0.6f;
 
     [SerializeField] private float fadeInDuration = 0.12f;
     [SerializeField] private float fadeOutDuration = 0.85f;
 
     [Header("그라데이션")]
     [Range(0f, 1f)]
-    [SerializeField] private float innerRadius = 0.55f;
+    [SerializeField] private float innerRadius = 0.72f;
 
     [SerializeField] private int textureSize = 512;
 
@@ -32,6 +36,7 @@ public class DamageVignette : MonoBehaviour
 
     private Image vignetteImage;
     private float effectTimer;
+    private float peakAlpha;
     private bool effectActive;
 
     void Start()
@@ -71,7 +76,7 @@ public class DamageVignette : MonoBehaviour
             int current = lordHealth.Health;
 
             if (current < previousLordHealth)
-                PlayEffect();
+                PlayEffect((float)current / Mathf.Max(1, lordHealth.MaxHealth));
 
             previousLordHealth = current;
         }
@@ -82,7 +87,7 @@ public class DamageVignette : MonoBehaviour
             int current = salesShop.Health;
 
             if (current < previousShopHealth)
-                PlayEffect();
+                PlayEffect((float)current / Mathf.Max(1, salesShop.MaxHealth));
 
             previousShopHealth = current;
         }
@@ -99,8 +104,12 @@ public class DamageVignette : MonoBehaviour
             previousShopHealth = salesShop.Health;
     }
 
-    public void PlayEffect()
+    /// <summary>healthRatio: remaining HP 0~1. Lower HP = stronger red edge.</summary>
+    public void PlayEffect(float healthRatio = 1f)
     {
+        float strength = Mathf.Max(peakAlpha * (effectActive ? 1f : 0f),
+            Mathf.Lerp(peakAlphaAtLowHealth, peakAlphaAtFullHealth, Mathf.Clamp01(healthRatio)));
+        peakAlpha = strength;
         effectTimer = 0f;
         effectActive = true;
     }
@@ -137,6 +146,7 @@ public class DamageVignette : MonoBehaviour
         if (effectTimer >= fadeInDuration + fadeOutDuration)
         {
             effectActive = false;
+            peakAlpha = 0f;
             SetAlpha(0f);
         }
     }

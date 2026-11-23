@@ -74,6 +74,12 @@ public class CharacterAnim : MonoBehaviour
         if (animator != null) animator.SetBool("Armed", armed);
     }
 
+    /// <summary>물건을 들고 걷는 자세 (손님).</summary>
+    public void SetCarry(bool carry)
+    {
+        if (animator != null) animator.SetBool("Carry", carry);
+    }
+
     public void SetDead(bool dead)
     {
         if (animator != null) animator.SetBool("Dead", dead);

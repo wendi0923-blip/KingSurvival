@@ -13,6 +13,9 @@ public class LordGatherer : MonoBehaviour
     private Backpack backpack;
     private float timer;
 
+    /// <summary>수집해서 등짐에 넣었을 때. 종류와 수집한 위치 (획득 연출용).</summary>
+    public static event System.Action<ResourceType, Vector3> Harvested;
+
     void Awake()
     {
         backpack = GetComponent<Backpack>();
@@ -34,8 +37,10 @@ public class LordGatherer : MonoBehaviour
 
         timer -= gatherInterval;
         ResourceType type = target.Resource;
+        Vector3 at = target.transform.position;
         if (target.TryHarvest() && backpack.TryAdd(type))
         {
+            Harvested?.Invoke(type, at);
             if (type == ResourceType.DrugPlant)
                 SFXManager.Instance?.PlayDrugPlantGatherSFX();
         }
