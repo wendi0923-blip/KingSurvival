@@ -1,9 +1,9 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// 임시 디버그 표시: 화면 왼쪽 위에 상태/N차, 소지금, 등짐, 창고, 판매 게이지, 사장·판매점 체력을 OnGUI로 보여주고,
-/// 키로 상태를 강제로 바꾸거나 골드를 더한다. 6단계 HUD가 생기면 교체한다. N차는 바꾸지 않는다.
+/// 키로 상태를 강제로 바꾸거나 골드를 더한다. F3은 결과 화면 테스트(성공, Shift+F3 실패)다. 6단계 HUD가 생기면 교체한다. N차는 바꾸지 않는다.
 /// 화면 표기는 낮=영업, 밤=N차 급습이다 (내부 상태 이름은 그대로).
 /// </summary>
 public class DebugStateHud : MonoBehaviour
@@ -60,9 +60,18 @@ public class DebugStateHud : MonoBehaviour
 
         if (kb[dayKey].wasPressedThisFrame) gsm.SetState(GameState.Day);
         else if (kb[nightKey].wasPressedThisFrame) gsm.SetState(GameState.Night);
-        else if (kb[resultKey].wasPressedThisFrame) gsm.SetState(GameState.Result);
+        else if (kb[resultKey].wasPressedThisFrame) ForceResult(kb.shiftKey.isPressed);
 
         if (kb[addGoldKey].wasPressedThisFrame && wallet != null) wallet.Add(debugGoldAmount);
+    }
+
+    /// <summary>F3: 성공 결과, Shift+F3: 실패(체포) 결과. RaidManager가 없으면 상태만 바꾼다.</summary>
+    void ForceResult(bool fail)
+    {
+        if (RaidManager.Instance != null)
+            RaidManager.Instance.DebugForceResult(fail ? RaidManager.RaidOutcome.Arrested : RaidManager.RaidOutcome.Success);
+        else
+            GameStateManager.Instance.SetState(GameState.Result);
     }
 
     void OnStateChanged(GameState prev, GameState next)
@@ -97,7 +106,7 @@ public class DebugStateHud : MonoBehaviour
         if (salesGauge != null) text += $"\n판매 게이지: {salesGauge.Current}/{salesGauge.Required}" + (salesGauge.IsFull ? " FULL" : "");
         if (lordHealth != null) text += $"\n사장 체력: {lordHealth.Health}/{lordHealth.MaxHealth}" + (lordHealth.IsArrested ? " 체포" : "");
         if (salesShop != null) text += $"\n판매점 체력: {salesShop.Health}/{salesShop.MaxHealth}";
-        text += $"\n[{dayKey} 영업 / {nightKey} 급습 / {resultKey} 결과 / {addGoldKey} 골드+{debugGoldAmount}]";
+        text += $"\n[{dayKey} 영업 / {nightKey} 급습 / {resultKey} 결과(Shift: 실패) / {addGoldKey} 골드+{debugGoldAmount}]";
         return text;
     }
 

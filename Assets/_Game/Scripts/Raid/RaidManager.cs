@@ -9,6 +9,8 @@ using UnityEngine;
 /// 실패: 소지금 · 창고 원재료를 각각 무작위 비율만큼 약탈, 판매 게이지 0, 계속을 누르면 같은 N차 영업.
 /// 성공: 골드 꾸러미 수령 후 계속을 누르면 N+1차 영업, 판매 게이지 0(다음 필요량).
 /// 경찰 길찾기용 NavMesh는 시작할 때 한 번 굽는다.
+/// 결과 화면은 ResultPopup(uGUI)이 그린다. ResultPopup이 씬에 없을 때만 임시 OnGUI 결과 화면을 쓴다.
+/// 영업 수익(판매 골드)은 결과 화면 표시용으로 결과 후 영업이 다시 시작될 때부터 센다.
 /// </summary>
 public class RaidManager : MonoBehaviour
 {
@@ -78,6 +80,17 @@ public class RaidManager : MonoBehaviour
     /// <summary>마지막 판정. 영업으로 돌아가면 None</summary>
     public RaidOutcome Outcome { get; private set; }
 
+    // 결과 화면(ResultPopup)용 읽기 전용 값
+    public int ResultRound => resultRound;
+    public int RewardAmount => rewardAmount;
+    public bool RewardClaimed => rewardClaimed;
+    public int LootGold => lootGold;
+    public int LootOf(ResourceType type) => lootResources[(int)type];
+    /// <summary>이번 영업(마지막 결과 이후) 판매로 번 골드</summary>
+    public int RoundRevenue => roundRevenue;
+    /// <summary>결과 화면에 그대로 남는 이번 영업 수익 (판정 시점 값)</summary>
+    public int ResultRevenue => resultRevenue;
+
     private float bannerTimer;
     private bool lightSaved;
     private Color savedColor;
@@ -93,6 +106,8 @@ public class RaidManager : MonoBehaviour
     private bool rewardClaimed;
     private int lootGold;
     private readonly int[] lootResources = new int[ResourceTypeExtensions.Count];
+    private int roundRevenue;
+    private int resultRevenue;
 
     void Awake()
     {
@@ -109,6 +124,7 @@ public class RaidManager : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         if (salesGauge != null) salesGauge.Filled -= OnGaugeFilled;
+        if (salesShop != null) salesShop.Sold -= OnSold;
         if (GameStateManager.Instance != null) GameStateManager.Instance.StateChanged -= OnStateChanged;
     }
 
@@ -125,6 +141,7 @@ public class RaidManager : MonoBehaviour
         if (buildNavMeshOnStart && navMeshSurface != null) navMeshSurface.BuildNavMesh();
 
         if (salesGauge != null) salesGauge.Filled += OnGaugeFilled;
+        if (salesShop != null) salesShop.Sold += OnSold;
         if (GameStateManager.Instance != null)
         {
             GameStateManager.Instance.StateChanged += OnStateChanged;
@@ -146,6 +163,11 @@ public class RaidManager : MonoBehaviour
         return Mathf.Max(0, firstRoundReward + rewardIncreasePerRound * Mathf.Max(0, i));
     }
 
+    void OnSold()
+    {
+        if (salesShop != null) roundRevenue += salesShop.CurrentLevel.pricePerChicken;
+    }
+
     void OnGaugeFilled()
     {
         GameStateManager gsm = GameStateManager.Instance;
@@ -164,6 +186,7 @@ public class RaidManager : MonoBehaviour
         // 영업 복귀: 조명 · 판매점 체력 되돌림 (사장 체포 해제 · 체력은 LordHealth가 직접)
         if (next == GameState.Day)
         {
+            if (prev == GameState.Result) roundRevenue = 0;
             Outcome = RaidOutcome.None;
             RestoreLight();
             if (salesShop != null) salesShop.ResetHealth();
@@ -230,6 +253,7 @@ public class RaidManager : MonoBehaviour
         IsRaiding = false;
         Outcome = outcome;
         resultRound = gsm.Day;
+        resultRevenue = roundRevenue;
 
         if (outcome == RaidOutcome.Success)
         {
@@ -272,6 +296,24 @@ public class RaidManager : MonoBehaviour
         if (rewardClaimed) return;
         rewardClaimed = true;
         if (wallet != null) wallet.Add(rewardAmount);
+    }
+
+    /// <summary>결과 화면 '영업 계속하기'. 성공이면 골드 꾸러미를 받고 N+1차, 실패면 같은 N차 영업으로.</summary>
+    public void ContinueFromResult()
+    {
+        GameStateManager gsm = GameStateManager.Instance;
+        if (gsm == null || gsm.CurrentState != GameState.Result || Outcome == RaidOutcome.None) return;
+        if (Outcome == RaidOutcome.Success) ClaimReward();
+        Continue();
+    }
+
+    /// <summary>테스트용 (F3): 지금 바로 판정해서 결과 화면을 띄운다. 이미 결과 상태면 무시.</summary>
+    public void DebugForceResult(RaidOutcome outcome)
+    {
+        GameStateManager gsm = GameStateManager.Instance;
+        if (gsm == null || outcome == RaidOutcome.None || gsm.CurrentState == GameState.Result) return;
+        IsWarning = false;
+        Judge(gsm, outcome);
     }
 
     /// <summary>결과 화면 '계속'. 성공이면 N+1차, 실패면 같은 N차 영업으로.</summary>
@@ -341,7 +383,7 @@ public class RaidManager : MonoBehaviour
 
         if (gsm.CurrentState == GameState.Result && Outcome != RaidOutcome.None)
         {
-            DrawResult();
+            if (ResultPopup.Instance == null) DrawResult(); // 팝업이 없을 때만 임시 결과 화면
             return;
         }
 
