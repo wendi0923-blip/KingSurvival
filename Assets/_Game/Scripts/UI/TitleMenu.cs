@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +16,32 @@ public class TitleMenu : MonoBehaviour
     [Tooltip("시작 버튼. 넣어 두면 자동으로 StartGame이 연결되고, 누른 뒤 비활성화된다")]
     [SerializeField] private Button startButton;
 
+    [Header("타이틀 BGM")]
+    [Tooltip("BGM 전용 AudioSource. 비워 두면 자동으로 만든다")]
+    [SerializeField] private AudioSource bgmSource;
+    [SerializeField] private AudioClip titleBgm;
+    [SerializeField, Range(0f, 1f)] private float bgmVolume = 0.5f;
+    [Tooltip("시작 버튼을 누른 뒤 BGM이 꺼지는 시간(초)")]
+    [SerializeField] private float bgmFadeOutDuration = 1f;
+
     private bool started;
+
+    private void Start()
+    {
+        if (bgmSource == null) bgmSource = gameObject.AddComponent<AudioSource>();
+        bgmSource.playOnAwake = false;
+        bgmSource.loop = true;
+        bgmSource.spatialBlend = 0f;
+        bgmSource.volume = bgmVolume;
+
+        if (titleBgm == null)
+        {
+            Debug.LogWarning("[TitleMenu] Title Bgm 칸이 비어 있습니다.");
+            return;
+        }
+        bgmSource.clip = titleBgm;
+        bgmSource.Play();
+    }
 
     private void Awake()
     {
@@ -33,11 +59,35 @@ public class TitleMenu : MonoBehaviour
         if (started) return;
         started = true;
         if (startButton != null) startButton.interactable = false;
+        StartCoroutine(FadeOutBgmAndLoad());
+    }
+
+    // BGM을 페이드아웃한 뒤 기존 흐름대로 Loading 씬으로 넘어간다.
+    private IEnumerator FadeOutBgmAndLoad()
+    {
+        if (bgmSource != null && bgmSource.isPlaying)
+        {
+            float startVolume = bgmSource.volume;
+            float t = 0f;
+            while (t < bgmFadeOutDuration)
+            {
+                t += Time.unscaledDeltaTime;
+                bgmSource.volume = startVolume * (1f - Mathf.Clamp01(t / bgmFadeOutDuration));
+                yield return null;
+            }
+            bgmSource.Stop();
+        }
 
         if (!FakeSceneLoader.LoadWithLoadingScene(nextSceneName, loadingSceneName))
         {
             started = false;
             if (startButton != null) startButton.interactable = true;
+            // 이동 실패 시 BGM 다시 재생
+            if (bgmSource != null && titleBgm != null)
+            {
+                bgmSource.volume = bgmVolume;
+                bgmSource.Play();
+            }
         }
     }
 

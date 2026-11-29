@@ -1421,6 +1421,16 @@ MonoBehaviour:
   walkVolume: 1
   tadaVolume: 1
   carVolume: 1
+  bgmSource: {fileID: 0}
+  storyBgm1: {fileID: 8300000, guid: ba3968b7052c3ce458154e998e863392, type: 3}
+  storyBgm2: {fileID: 8300000, guid: 4b3888d71df700a4396d2fab6121a718, type: 3}
+  storyBgm3: {fileID: 8300000, guid: d360339d71117cc448997a82bf655c9c, type: 3}
+  bgm1StartCut: 1
+  bgm2StartCut: 5
+  bgm3StartCut: 12
+  bgmVolume: 0.5
+  bgmCrossfadeDuration: 0.5
+  bgmFadeOutDuration: 1
 --- !u!82 &1370677396
 AudioSource:
   m_ObjectHideFlags: 0

@@ -8654,7 +8654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f14b126fe2ad1b74dae24371f1d388b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BGMManager
-  dayBGM: {fileID: 8300000, guid: 7635431be1e46174fb72868d7e513350, type: 3}
+  dayBGM: {fileID: 8300000, guid: 376bdbe499bddbe4a98d7ed7d14d5e27, type: 3}
   nightBGM: {fileID: 8300000, guid: c662ea4669141d04889b2dbf1d70f959, type: 3}
   volume: 0.5
   fadeDuration: 1.5
@@ -21057,6 +21057,7 @@ MonoBehaviour:
   chickenGunSFX: {fileID: 8300000, guid: fb79f4ee72f3d184ab73f710ea6c1284, type: 3}
   drugPlantGatherSFX: {fileID: 8300000, guid: 3db18cecb8610884c8fc884ed7077968, type: 3}
   policeDeathSFX: {fileID: 8300000, guid: 6897bf66559e0614da1da11d358f737b, type: 3}
+  chickenHitSFX: {fileID: 8300000, guid: 37b36e2663e2f8b45afa2da3ce574f55, type: 3}
   volume: 0.8
   audioSource: {fileID: 0}
   salesShop: {fileID: 861470586}
