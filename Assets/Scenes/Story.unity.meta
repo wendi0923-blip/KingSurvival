@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scenes/Loading.unity.meta
+guid: 3272b17554bf2964d891562cf2140426
+========
 guid: 7c8b4f1372c499940a20f689f5c87ca3
+>>>>>>>> 458ce05dc448169a922b0c82482d0a21fd37466c:Assets/Scenes/Story.unity.meta
 DefaultImporter:
   externalObjects: {}
   userData: 

@@ -20,6 +20,8 @@ public class SFXManager : MonoBehaviour
     [SerializeField] private AudioClip chickenGunSFX;
     [SerializeField] private AudioClip drugPlantGatherSFX;
     [SerializeField] private AudioClip policeDeathSFX;
+    [Tooltip("chicken hit (every hit)")]
+    [SerializeField] private AudioClip chickenHitSFX;
 
     [Header("설정")]
     [Range(0f, 1f)]
@@ -154,6 +156,12 @@ public class SFXManager : MonoBehaviour
     // -------------------------
     // 공통 효과음 재생
     // -------------------------
+
+// chicken hit
+    public void PlayChickenHitSFX()
+    {
+        PlaySFX(chickenHitSFX);
+    }
 
     void PlaySFX(AudioClip clip)
     {

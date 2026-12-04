@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -113,6 +113,82 @@ public class Deer : MonoBehaviour
 
         transform.position += to.normalized * step;
         transform.rotation = Quaternion.LookRotation(to, Vector3.up);
+    }
+
+    [Header("맞을 때 손맛")]
+    [SerializeField] private Color hitColor = new Color(1f, 0.25f, 0.2f);
+    [SerializeField] private float hitFlashTime = 0.15f;
+    [Tooltip("맞으면 뒤로 밀리는 거리 (m)")]
+    [SerializeField] private float knockbackDistance = 0.25f;
+    [SerializeField] private float knockbackTime = 0.12f;
+    [Tooltip("맞는 순간 몸이 커졌다 돌아오는 정도")]
+    [SerializeField] private float hitPunchScale = 0.15f;
+
+    private Renderer[] hitRenderers;
+    private MaterialPropertyBlock hitBlock;
+    private Vector3 baseScale;
+    private Coroutine hitRoutine;
+
+    /// <summary>attacker 위치에서 맞음: 빨갛게 번쩍 + 살짝 넉백 + 몸 튕김 후 피해.</summary>
+    public void TakeDamage(int damage, Vector3 attacker)
+    {
+        if (!IsAlive) return;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayChickenHitSFX();
+        if (health - damage > 0) PlayHit(attacker);
+        TakeDamage(damage);
+    }
+
+    void PlayHit(Vector3 attacker)
+    {
+        if (hitRenderers == null)
+        {
+            hitRenderers = GetComponentsInChildren<Renderer>();
+            hitBlock = new MaterialPropertyBlock();
+            baseScale = transform.localScale;
+        }
+        if (hitRoutine != null) StopCoroutine(hitRoutine);
+        Vector3 dir = transform.position - attacker;
+        dir.y = 0f;
+        dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : -transform.forward;
+        hitRoutine = StartCoroutine(HitRoutine(dir));
+    }
+
+    System.Collections.IEnumerator HitRoutine(Vector3 dir)
+    {
+        float total = Mathf.Max(hitFlashTime, knockbackTime);
+        float t = 0f;
+        float pushed = 0f;
+        while (t < total)
+        {
+            t += Time.deltaTime;
+            // 넉백: 처음에 빠르게, 끝에 느리게
+            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, knockbackTime));
+            float target = knockbackDistance * (1f - (1f - k) * (1f - k));
+            transform.position += dir * (target - pushed);
+            pushed = target;
+            // 빨갛게 번쩍
+            float f = 1f - Mathf.Clamp01(t / Mathf.Max(0.01f, hitFlashTime));
+            SetTint(Color.Lerp(Color.white, hitColor, f));
+            // 몸 튕김
+            transform.localScale = baseScale * (1f + hitPunchScale * f);
+            yield return null;
+        }
+        SetTint(Color.white, true);
+        transform.localScale = baseScale;
+        hitRoutine = null;
+    }
+
+    void SetTint(Color c, bool clear = false)
+    {
+        foreach (Renderer r in hitRenderers)
+        {
+            if (r == null) continue;
+            if (clear) { r.SetPropertyBlock(null); continue; }
+            r.GetPropertyBlock(hitBlock);
+            hitBlock.SetColor("_BaseColor", c);
+            hitBlock.SetColor("_Color", c);
+            r.SetPropertyBlock(hitBlock);
+        }
     }
 
     public void TakeDamage(int damage)
