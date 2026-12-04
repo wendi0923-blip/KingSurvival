@@ -86,13 +86,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff220d286ab659e4198f42b10aa9b924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PoliceWhiteBurst
-  particleCount: 28
+  particleCount: 30
   burstHeight: 1
-  burstRadius: 0.25
+  burstRadius: 0.35
   particleSpeed: 2.5
-  particleSize: 0.45
-  particleLifetime: 0.75
-  hideModelImmediately: 1
+  particleSize: 2
+  particleLifetime: 2
+  upwardSpeed: 1.2
+  spreadSpeed: 0.5
+  noiseStrength: 0.6
+  smokeSizeMin: 0.7
+  smokeSizeMax: 1.4
+  flashSize: 2.5
+  flashDuration: 0.3
 --- !u!1001 &256533337894711768
 PrefabInstance:
   m_ObjectHideFlags: 0

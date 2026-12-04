@@ -183,11 +183,16 @@ public class UpgradeCell : MonoBehaviour
             }
         }
 
+        // 창고 확장
         if (storageCapacityBonus > 0)
         {
             if (storehouse != null)
             {
                 storehouse.IncreaseCapacity(storageCapacityBonus);
+
+                // 업그레이드 성공 효과음
+                if (SFXManager.Instance != null)
+                    SFXManager.Instance.PlayScarecrowBuildSFX();
             }
             else
             {
@@ -198,11 +203,16 @@ public class UpgradeCell : MonoBehaviour
             }
         }
 
+        // 제조실 업그레이드
         if (upgradeKitchen)
         {
             if (kitchen != null)
             {
                 kitchen.Upgrade();
+
+                // 업그레이드 성공 효과음
+                if (SFXManager.Instance != null)
+                    SFXManager.Instance.PlayScarecrowBuildSFX();
             }
             else
             {
