@@ -141,9 +141,20 @@ public class Storehouse : MonoBehaviour
         if (amounts == null) return;
 
         string text = $"창고 Lv{Level}";
+
         foreach (ResourceType type in ResourceTypeExtensions.All)
-            if (type.IsStored()) text += $"\n{type.DisplayName()} {Get(type)} / {Capacity(type)}";
-        DebugWorldGui.Label(transform.position + Vector3.up * labelHeight, text);
+        {
+            if (type.IsStored())
+            {
+                text += $"\n{type.DisplayName()} {Get(type)} / {Capacity(type)}";
+            }
+        }
+
+        DebugWorldGui.Label(
+            this,
+            transform.position + Vector3.up * labelHeight,
+            text
+        );
     }
 
     void OnDrawGizmos()

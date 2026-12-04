@@ -143,11 +143,25 @@ public class Kitchen : MonoBehaviour
     {
         Vector3 world = transform.position + Vector3.up * labelHeight;
         string text = $"제조실 Lv{Level} ({CraftTime:0.#}초)";
-        if (status != null) text += $"\n{status}";
-        float bottom = DebugWorldGui.Label(world, text);
-        if (!IsCrafting || bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p)) return;
 
-        DebugWorldGui.Bar(new Vector2(p.x, bottom + barSize.y * 0.5f + 2f), barSize, Progress, barColor);
+        if (status != null)
+            text += $"\n{status}";
+
+        float bottom = DebugWorldGui.Label(
+            this,
+            world,
+            text
+        );
+
+        if (!IsCrafting || bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p))
+            return;
+
+        DebugWorldGui.Bar(
+            new Vector2(p.x, bottom + barSize.y * 0.5f + 2f),
+            barSize,
+            Progress,
+            barColor
+        );
     }
 
     void OnDrawGizmos()

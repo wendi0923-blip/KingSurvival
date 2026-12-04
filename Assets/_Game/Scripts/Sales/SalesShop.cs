@@ -119,13 +119,29 @@ public class SalesShop : MonoBehaviour
     {
         GameStateManager gsm = GameStateManager.Instance;
         bool night = gsm != null && gsm.CurrentState == GameState.Night;
+
         Vector3 world = transform.position + Vector3.up * labelHeight;
-        string text = night ? $"판매점\n체력 {Health}/{maxHealth}" : $"판매점\n치킨 1개 {CurrentLevel.pricePerChicken}골드";
-        float bottom = DebugWorldGui.Label(world, text);
+
+        string text = night
+            ? $"판매점\n체력 {Health}/{maxHealth}"
+            : $"판매점\n치킨 1개 {CurrentLevel.pricePerChicken}골드";
+
+        float bottom = DebugWorldGui.Label(
+            this,
+            world,
+            text
+        );
 
         // 체력바는 급습 중에만
-        if (!night || bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p)) return;
-        DebugWorldGui.Bar(new Vector2(p.x, bottom + healthBarSize.y * 0.5f + 2f), healthBarSize, (float)Health / maxHealth, healthBarColor);
+        if (!night || bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p))
+            return;
+
+        DebugWorldGui.Bar(
+            new Vector2(p.x, bottom + healthBarSize.y * 0.5f + 2f),
+            healthBarSize,
+            (float)Health / maxHealth,
+            healthBarColor
+        );
     }
 
     void OnDrawGizmos()

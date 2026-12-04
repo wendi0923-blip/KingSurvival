@@ -134,6 +134,17 @@ public class FacilityManager : MonoBehaviour
     void OnGUI()
     {
         foreach (BuiltFacility f in built)
-            DebugWorldGui.Label(f.Position + Vector3.up * (f.Data.size.y + labelOffset), f.Data.displayName);
+        {
+            if (f.Instance == null) continue;
+
+            DebugWorldGui.Label(
+                this,
+                f.Position + Vector3.up * (f.Data.size.y + labelOffset),
+                f.Data.displayName,
+                null,
+                16,
+                f.Instance.GetInstanceID()
+            );
+        }
     }
 }
