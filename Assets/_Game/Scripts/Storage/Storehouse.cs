@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -22,6 +23,13 @@ public class Storehouse : MonoBehaviour
     [Tooltip("비우면 씬에서 찾음")]
     [SerializeField] private Backpack backpack;
 
+    [Header("창고 외형")]
+    [SerializeField] private GameObject level1Object;
+    [SerializeField] private GameObject level2Object;
+
+    [Header("업그레이드 이펙트")]
+    [SerializeField] private Transform upgradeEffectPoint;
+
     [Header("표시")]
     [SerializeField] private float labelHeight = 3.8f;
 
@@ -43,27 +51,36 @@ public class Storehouse : MonoBehaviour
             Destroy(this);
             return;
         }
+
         Instance = this;
         amounts = new int[ResourceTypeExtensions.Count];
     }
 
     void Start()
     {
-        if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+        if (backpack == null)
+            backpack = FindFirstObjectByType<Backpack>();
+
+        SetWarehouseVisual(Level);
     }
 
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+            Instance = null;
     }
 
     public int Get(ResourceType type) => amounts[(int)type];
+
     public int Capacity(ResourceType type) => baseCapacity + bonusCapacity;
+
     public bool IsFull(ResourceType type) => Get(type) >= Capacity(type);
 
     public bool TryAdd(ResourceType type)
     {
-        if (!type.IsStored() || IsFull(type)) return false;
+        if (!type.IsStored() || IsFull(type))
+            return false;
+
         amounts[(int)type]++;
         Changed?.Invoke();
         return true;
@@ -71,7 +88,9 @@ public class Storehouse : MonoBehaviour
 
     public bool TryTake(ResourceType type)
     {
-        if (amounts[(int)type] <= 0) return false;
+        if (amounts[(int)type] <= 0)
+            return false;
+
         amounts[(int)type]--;
         Changed?.Invoke();
         return true;
@@ -81,24 +100,64 @@ public class Storehouse : MonoBehaviour
     public int TakeUpTo(ResourceType type, int max)
     {
         int taken = Mathf.Clamp(max, 0, amounts[(int)type]);
-        if (taken <= 0) return 0;
+
+        if (taken <= 0)
+            return 0;
+
         amounts[(int)type] -= taken;
         Changed?.Invoke();
+
         return taken;
     }
 
     /// <summary>모든 종류의 상한을 amount만큼 늘린다 (창고 확장).</summary>
     public void IncreaseCapacity(int amount)
     {
+        bool isFirstUpgrade = Level < 2;
+
         bonusCapacity += amount;
         upgradeCount++;
+
+        // 첫 업그레이드 시에만 Lv2 외형으로 변경하고 이펙트 재생
+        if (isFirstUpgrade)
+        {
+            SetWarehouseVisual(2);
+            PlayUpgradeEffect();
+        }
+
         Changed?.Invoke();
+    }
+
+    /// <summary>창고 외형 변경</summary>
+    void SetWarehouseVisual(int level)
+    {
+        bool isLevel2 = level >= 2;
+
+        if (level1Object != null)
+            level1Object.SetActive(!isLevel2);
+
+        if (level2Object != null)
+            level2Object.SetActive(isLevel2);
+    }
+
+    /// <summary>창고 업그레이드 팝 이펙트</summary>
+    void PlayUpgradeEffect()
+    {
+        if (upgradeEffectPoint == null)
+        {
+            Debug.LogWarning("창고 Upgrade Effect Point가 연결되지 않았습니다.", this);
+            return;
+        }
+
+        KitchenUpgradePopEffect.Play(upgradeEffectPoint.position);
     }
 
     void Update()
     {
         bool inside = backpack != null && Contains(backpack.transform.position);
+
         GameStateManager gsm = GameStateManager.Instance;
+
         if (!inside || gsm == null || gsm.CurrentState != GameState.Day)
         {
             timer = 0f;
@@ -106,9 +165,11 @@ public class Storehouse : MonoBehaviour
         }
 
         timer += Time.deltaTime;
+
         while (timer >= depositInterval)
         {
             timer -= depositInterval;
+
             if (!DepositOne())
             {
                 timer = 0f;
@@ -122,9 +183,13 @@ public class Storehouse : MonoBehaviour
     {
         foreach (ResourceType type in ResourceTypeExtensions.All)
         {
-            if (!type.IsStored() || backpack.Get(type) <= 0 || IsFull(type)) continue;
-            if (backpack.TryTake(type)) return TryAdd(type);
+            if (!type.IsStored() || backpack.Get(type) <= 0 || IsFull(type))
+                continue;
+
+            if (backpack.TryTake(type))
+                return TryAdd(type);
         }
+
         return false;
     }
 
@@ -133,12 +198,15 @@ public class Storehouse : MonoBehaviour
     bool Contains(Vector3 world)
     {
         Vector3 local = AreaTransform.InverseTransformPoint(world);
-        return Mathf.Abs(local.x) <= depositAreaSize.x * 0.5f && Mathf.Abs(local.z) <= depositAreaSize.y * 0.5f;
+
+        return Mathf.Abs(local.x) <= depositAreaSize.x * 0.5f &&
+               Mathf.Abs(local.z) <= depositAreaSize.y * 0.5f;
     }
 
     void OnGUI()
     {
-        if (amounts == null) return;
+        if (amounts == null)
+            return;
 
         string text = $"창고 Lv{Level}";
 
@@ -161,6 +229,10 @@ public class Storehouse : MonoBehaviour
     {
         Gizmos.color = Color.cyan;
         Gizmos.matrix = AreaTransform.localToWorldMatrix;
-        Gizmos.DrawWireCube(Vector3.zero, new Vector3(depositAreaSize.x, 0.1f, depositAreaSize.y));
+
+        Gizmos.DrawWireCube(
+            Vector3.zero,
+            new Vector3(depositAreaSize.x, 0.1f, depositAreaSize.y)
+        );
     }
 }

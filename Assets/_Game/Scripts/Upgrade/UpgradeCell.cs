@@ -3,10 +3,9 @@ using UnityEngine;
 using TMPro;
 
 /// <summary>
-/// 업그레이드 칸. 낮(영업) + 영주가 칸 안이면 투입 간격마다 소지금에서 골드를 단위만큼 받는다.
-/// 소지금이 모자라면 가진 만큼만 받고 멈춘다. 떠났다 돌아와도 투입량은 유지된다.
-/// 다 채우면 결과(시설 건설 / 창고 확장 / 제조실 업그레이드)를 적용하고, 칸을 숨기고, 다음 칸을 연다.
-/// 위치는 이 오브젝트의 Transform.
+/// 업그레이드 칸.
+/// 낮(영업) + 영주가 칸 안이면 투입 간격마다 골드를 받는다.
+/// 다 채우면 결과를 적용하고 다음 칸을 연다.
 /// </summary>
 public class UpgradeCell : MonoBehaviour
 {
@@ -17,13 +16,13 @@ public class UpgradeCell : MonoBehaviour
     [Tooltip("완료 시 지을 시설. 비우면 짓지 않음")]
     [SerializeField] private FacilityData resultFacility;
 
-    [Tooltip("완료 시 창고 상한 증가량 (창고 확장). 0이면 없음")]
+    [Tooltip("완료 시 창고 상한 증가량")]
     [SerializeField] private int storageCapacityBonus;
 
-    [Tooltip("완료 시 제조실 업그레이드 (제조 시간 단축)")]
+    [Tooltip("완료 시 제조실 업그레이드")]
     [SerializeField] private bool upgradeKitchen;
 
-    [Tooltip("완료 후 열 칸. 비우면 없음")]
+    [Tooltip("완료 후 열 칸")]
     [SerializeField] private UpgradeCell nextCell;
 
     [Tooltip("게임 시작 시 열린 상태인지")]
@@ -151,11 +150,16 @@ public class UpgradeCell : MonoBehaviour
 
     bool Contains(Vector3 world)
     {
-        Vector3 local = transform.InverseTransformPoint(world);
+        Vector3 local =
+            transform.InverseTransformPoint(world);
 
-        return Mathf.Abs(local.x) <= areaSize.x * 0.5f
-            && Mathf.Abs(local.z) <= areaSize.y * 0.5f;
+        return Mathf.Abs(local.x) <= areaSize.x * 0.5f &&
+               Mathf.Abs(local.z) <= areaSize.y * 0.5f;
     }
+
+    // -------------------------
+    // 업그레이드 완료
+    // -------------------------
 
     void Complete()
     {
@@ -165,6 +169,7 @@ public class UpgradeCell : MonoBehaviour
         // 완료 즉시 라벨 숨김
         SetOpen(false);
 
+        // 시설 건설
         if (resultFacility != null)
         {
             if (facilityManager != null)
@@ -190,7 +195,6 @@ public class UpgradeCell : MonoBehaviour
             {
                 storehouse.IncreaseCapacity(storageCapacityBonus);
 
-                // 업그레이드 성공 효과음
                 if (SFXManager.Instance != null)
                     SFXManager.Instance.PlayScarecrowBuildSFX();
             }
@@ -210,7 +214,6 @@ public class UpgradeCell : MonoBehaviour
             {
                 kitchen.Upgrade();
 
-                // 업그레이드 성공 효과음
                 if (SFXManager.Instance != null)
                     SFXManager.Instance.PlayScarecrowBuildSFX();
             }
@@ -227,6 +230,10 @@ public class UpgradeCell : MonoBehaviour
             nextCell.SetOpen(true);
     }
 
+    // -------------------------
+    // 결과 이름
+    // -------------------------
+
     string ResultName()
     {
         if (resultFacility != null)
@@ -239,6 +246,10 @@ public class UpgradeCell : MonoBehaviour
             ? "제조실 업그레이드"
             : "";
     }
+
+    // -------------------------
+    // 월드 UI
+    // -------------------------
 
     void OnGUI()
     {

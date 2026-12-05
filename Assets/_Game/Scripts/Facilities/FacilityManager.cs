@@ -85,8 +85,21 @@ public class FacilityManager : MonoBehaviour
         }
         go.name = $"Facility_{data.type}";
         AddNavMeshObstacle(go, data, data.prefab == null);
-        if (data.type == FacilityType.ScarecrowTurret && go.GetComponentInChildren<ScarecrowTurret>() == null)
-            go.AddComponent<ScarecrowTurret>().Init(turretSettings, position);
+
+        if (data.type == FacilityType.ScarecrowTurret)
+        {
+            if (go.GetComponentInChildren<ScarecrowTurret>() == null)
+            {
+                go.AddComponent<ScarecrowTurret>()
+                    .Init(turretSettings, position);
+            }
+
+            // 허수아비 포탑 건설 완료 시 뿅 이펙트
+            Vector3 effectPosition = go.transform.position
+                                     + Vector3.up * 1f;
+
+            KitchenUpgradePopEffect.Play(effectPosition);
+        }
 
         PushLordOut(position, data.size);
 
