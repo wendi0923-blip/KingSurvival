@@ -592,8 +592,8 @@ public class RaidManager : MonoBehaviour
         if (gsm == null)
             return;
 
-        // 경찰 출동 경고
-        if (IsWarning)
+        // 경찰 출동 경고 (Canvas HUD가 있으면 HUD가 표시)
+        if (IsWarning && !GameHud.Active)
         {
             string warningText =
                 $"경찰 출동!\n{Mathf.CeilToInt(WarningRemaining)}";
@@ -628,8 +628,8 @@ public class RaidManager : MonoBehaviour
             return;
         }
 
-        // 급습 중이 아닐 때
-        if (!IsRaiding)
+        // 급습 중이 아닐 때 (Canvas HUD가 있으면 배너·타이머는 HUD가 표시)
+        if (!IsRaiding || GameHud.Active)
         {
             DebugWorldGui.Hide(this, BannerLabelKey);
             DebugWorldGui.Hide(this, TimerLabelKey);

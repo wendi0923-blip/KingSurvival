@@ -23,6 +23,11 @@ public class SFXManager : MonoBehaviour
 
     [Tooltip("Chicken hit (every hit)")]
     [SerializeField] private AudioClip chickenHitSFX;
+    [Tooltip("upgrade cell paying (loops while paying)")]
+    [SerializeField] private AudioClip upgradePaySFX;
+    [Range(0f, 1f)]
+    [SerializeField] private float upgradePayVolume = 1f;
+    [SerializeField] private float upgradePayFadeOut = 0.2f;
 
     [Header("설정")]
     [Range(0f, 1f)]
@@ -173,6 +178,48 @@ public class SFXManager : MonoBehaviour
     // -------------------------
     // 공통 효과음 재생
     // -------------------------
+
+// upgrade paying loop
+    private AudioSource payLoop;
+    private Coroutine payFade;
+
+    public void SetUpgradePaying(bool paying)
+    {
+        if (upgradePaySFX == null) return;
+        if (payLoop == null)
+        {
+            payLoop = gameObject.AddComponent<AudioSource>();
+            payLoop.playOnAwake = false;
+            payLoop.loop = true;
+            payLoop.spatialBlend = 0f;
+            if (audioSource != null) payLoop.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+        }
+        if (payFade != null) { StopCoroutine(payFade); payFade = null; }
+        if (paying)
+        {
+            payLoop.clip = upgradePaySFX;
+            payLoop.volume = volume * upgradePayVolume;
+            if (!payLoop.isPlaying) payLoop.Play();
+        }
+        else if (payLoop.isPlaying)
+        {
+            payFade = StartCoroutine(FadeOutPayLoop());
+        }
+    }
+
+    System.Collections.IEnumerator FadeOutPayLoop()
+    {
+        float start = payLoop.volume;
+        float t = 0f;
+        while (t < upgradePayFadeOut)
+        {
+            t += Time.unscaledDeltaTime;
+            payLoop.volume = Mathf.Lerp(start, 0f, t / Mathf.Max(0.01f, upgradePayFadeOut));
+            yield return null;
+        }
+        payLoop.Stop();
+        payFade = null;
+    }
 
     void PlaySFX(AudioClip clip)
     {

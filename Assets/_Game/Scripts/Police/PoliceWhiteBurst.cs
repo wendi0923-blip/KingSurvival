@@ -5,6 +5,13 @@ using System.Collections;
 public class PoliceWhiteBurst : MonoBehaviour
 {
     [Header("ÆÄÆ¼Å¬ ¼³Á¤")]
+    [Tooltip("If set, spawn this effect prefab instead of the code-made white smoke")]
+    public GameObject burstPrefab;
+    [Tooltip("Effect prefab scale")]
+    public float burstPrefabScale = 1f;
+    [Tooltip("Seconds before the spawned effect is removed")]
+    public float burstPrefabLifetime = 3f;
+
     public int particleCount = 30;
     public float burstHeight = 1.0f;
     public float burstRadius = 0.35f;
@@ -68,7 +75,16 @@ public class PoliceWhiteBurst : MonoBehaviour
         }
 
         // ¿øÇü ¼¶±¤ Á¦°Å
-        CreateWhiteParticles(effectPosition);
+        if (burstPrefab != null)
+        {
+            GameObject fx = Instantiate(burstPrefab, effectPosition, burstPrefab.transform.rotation);
+            fx.transform.localScale *= burstPrefabScale;
+            Destroy(fx, burstPrefabLifetime);
+        }
+        else
+        {
+            CreateWhiteParticles(effectPosition);
+        }
 
         Debug.Log("[WhiteBurst] Èò»ö ÀÌÆåÆ® »ý¼º ¿Ï·á!");
     }

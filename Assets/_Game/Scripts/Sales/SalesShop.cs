@@ -40,6 +40,8 @@ public class SalesShop : MonoBehaviour
 
     [Header("표시")]
     [SerializeField] private float labelHeight = 5f;
+    [Tooltip("사장이 이 거리(수평) 안에 있을 때만 라벨 표시. 0이면 항상 표시")]
+    [SerializeField] private float labelShowRadius = 8f;
 
     public int MaxHealth => maxHealth;
     public int Health { get; private set; }
@@ -117,7 +119,11 @@ public class SalesShop : MonoBehaviour
 
     void OnGUI()
     {
-        if (WorldLabel.Covers(this)) return; // Canvas 말풍선 라벨이 대신 표시
+        if (!DebugWorldGui.IsNear(this, labelShowRadius)) // 사장이 멀면 숨김
+        {
+            DebugWorldGui.Hide(this);
+            return;
+        }
         GameStateManager gsm = GameStateManager.Instance;
         bool night = gsm != null && gsm.CurrentState == GameState.Night;
 

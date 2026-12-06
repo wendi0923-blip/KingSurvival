@@ -53,6 +53,8 @@ public class UpgradeCell : MonoBehaviour
     [SerializeField] private TMP_FontAsset labelFont;
     [SerializeField] private int labelFontSize = 16;
     [SerializeField] private float labelHeight = 1.2f;
+    [Tooltip("사장이 이 거리(수평) 안에 있을 때만 라벨 표시. 0이면 항상 표시")]
+    [SerializeField] private float labelShowRadius = 4.5f;
     [SerializeField] private Vector2 barSize = new Vector2(90f, 10f);
     [SerializeField] private Color barColor = new Color(0.95f, 0.8f, 0.2f);
 
@@ -107,8 +109,22 @@ public class UpgradeCell : MonoBehaviour
             DebugWorldGui.Hide(this);
     }
 
+    // 업그레이드 지불 소리: 돈이 빠지는 동안만 켜짐
+    private float payingUntil;
+    private bool paySoundOn;
+
+    void UpdatePaySound()
+    {
+        bool on = !IsCompleted && Time.time < payingUntil;
+        if (on == paySoundOn) return;
+        paySoundOn = on;
+        if (SFXManager.Instance != null) SFXManager.Instance.SetUpgradePaying(on);
+    }
+
     void Update()
     {
+        UpdatePaySound();
+
         IsLordInside =
             IsOpen &&
             backpack != null &&
@@ -145,6 +161,7 @@ public class UpgradeCell : MonoBehaviour
             }
 
             Remaining -= taken;
+            payingUntil = Time.time + depositInterval * 2.5f;
 
             if (Remaining <= 0)
                 Complete();
@@ -256,7 +273,7 @@ public class UpgradeCell : MonoBehaviour
 
     void OnGUI()
     {
-        if (!IsOpen || WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
+        if (!IsOpen || !DebugWorldGui.IsNear(this, labelShowRadius)) // 사장이 멀면 숨김
         {
             DebugWorldGui.Hide(this);
             return;
@@ -295,6 +312,9 @@ public class UpgradeCell : MonoBehaviour
 
     void OnDisable()
     {
+        if (paySoundOn && SFXManager.Instance != null) SFXManager.Instance.SetUpgradePaying(false);
+        paySoundOn = false;
+
         DebugWorldGui.Hide(this);
     }
 

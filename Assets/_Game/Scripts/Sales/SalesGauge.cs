@@ -118,6 +118,12 @@ public class SalesGauge : MonoBehaviour
 
     void OnGUI()
     {
+        if (GameHud.Active) // Canvas HUD가 대신 표시
+        {
+            DebugWorldGui.Hide(this);
+            return;
+        }
+
         float cx = Screen.width * 0.5f;
 
         string text = IsFull

@@ -40,6 +40,23 @@ public static class DebugWorldGui
         canvasObject.AddComponent<GraphicRaycaster>();
     }
 
+    private static Transform lord;
+
+    /// <summary>사장이 owner 근처(수평 거리 radius 이내)에 있는지. radius가 0 이하이거나 사장을 못 찾으면 true.</summary>
+    public static bool IsNear(MonoBehaviour owner, float radius)
+    {
+        if (owner == null || radius <= 0f) return true;
+        if (lord == null)
+        {
+            LordHealth lh = Object.FindFirstObjectByType<LordHealth>();
+            if (lh == null) return true;
+            lord = lh.transform;
+        }
+        Vector3 d = lord.position - owner.transform.position;
+        d.y = 0f;
+        return d.sqrMagnitude <= radius * radius;
+    }
+
     public static bool WorldToGui(Vector3 world, out Vector2 gui)
     {
         gui = default;

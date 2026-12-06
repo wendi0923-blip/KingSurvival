@@ -41,6 +41,8 @@ public class Kitchen : MonoBehaviour
 
     [Header("표시")]
     [SerializeField] private float labelHeight = 3.8f;
+    [Tooltip("사장이 이 거리(수평) 안에 있을 때만 라벨 표시. 0이면 항상 표시")]
+    [SerializeField] private float labelShowRadius = 7f;
     [SerializeField] private Vector2 barSize = new Vector2(90f, 10f);
     [SerializeField] private Color barColor = new Color(0.95f, 0.6f, 0.2f);
 
@@ -52,7 +54,7 @@ public class Kitchen : MonoBehaviour
 
     public bool IsCrafting { get; private set; }
 
-    /// <summary>정지 이유 ('MAX', '재료 부족'). 없으면 null. 말풍선 라벨 WorldLabel이 표시</summary>
+    /// <summary>정지 이유 ('MAX', '재료 부족'). 없으면 null.</summary>
     public string Status => status;
 
     public float Progress =>
@@ -276,7 +278,7 @@ public class Kitchen : MonoBehaviour
 
     void OnGUI()
     {
-        if (WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
+        if (!DebugWorldGui.IsNear(this, labelShowRadius)) // 사장이 멀면 숨김
         {
             DebugWorldGui.Hide(this);
             return;

@@ -32,6 +32,8 @@ public class Storehouse : MonoBehaviour
 
     [Header("표시")]
     [SerializeField] private float labelHeight = 3.8f;
+    [Tooltip("사장이 이 거리(수평) 안에 있을 때만 라벨 표시. 0이면 항상 표시")]
+    [SerializeField] private float labelShowRadius = 7f;
 
     public int Level => 1 + upgradeCount;
 
@@ -208,7 +210,7 @@ public class Storehouse : MonoBehaviour
         if (amounts == null)
             return;
 
-        if (WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
+        if (!DebugWorldGui.IsNear(this, labelShowRadius)) // 사장이 멀면 숨김
         {
             DebugWorldGui.Hide(this);
             return;

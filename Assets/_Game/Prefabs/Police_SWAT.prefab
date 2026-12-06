@@ -86,6 +86,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff220d286ab659e4198f42b10aa9b924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PoliceWhiteBurst
+  burstPrefab: {fileID: 9157105887711914197, guid: 7b444ee90dfc9994298cc75c0558d967, type: 3}
+  burstPrefabScale: 1
+  burstPrefabLifetime: 3
   particleCount: 30
   burstHeight: 1.4
   burstRadius: 0.35
