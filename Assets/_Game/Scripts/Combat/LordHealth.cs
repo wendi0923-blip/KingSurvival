@@ -26,6 +26,13 @@ public class LordHealth : MonoBehaviour
     [SerializeField] private int arrestFontSize = 56;
 
     public int MaxHealth => maxHealth;
+
+    /// <summary>최대 체력을 바꾼다 (사장 업그레이드 PLY-HP). 현재 체력은 그대로 두고, 다음 급습 시작 때 가득 채운다.</summary>
+    public void SetMaxHealth(int value)
+    {
+        maxHealth = Mathf.Max(1, value);
+        health = Mathf.Min(health, maxHealth);
+    }
     public int Health => Mathf.CeilToInt(health);
     public bool IsArrested { get; private set; }
 

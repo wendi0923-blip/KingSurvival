@@ -30,7 +30,7 @@ public class ChickenProjectile : MonoBehaviour
     private Vector3 direction;
     private float maxDistance;
     private float travelled;
-    private int damage;
+    private float damage;
     private float speed;
     private float life;
 
@@ -38,7 +38,7 @@ public class ChickenProjectile : MonoBehaviour
     void OnDisable() => all.Remove(this);
 
     /// <summary>유도 투사체: 목표를 따라간다.</summary>
-    public static ChickenProjectile Spawn(Vector3 position, Police target, int damage, float speed, float size, Material material, GameObject prefab = null)
+    public static ChickenProjectile Spawn(Vector3 position, Police target, float damage, float speed, float size, Material material, GameObject prefab = null)
     {
         ChickenProjectile p = Create(position, damage, speed, size, material, prefab);
         p.homing = true;
@@ -47,7 +47,7 @@ public class ChickenProjectile : MonoBehaviour
     }
 
     /// <summary>직선 투사체: direction(수평)으로 range만큼 날아간다.</summary>
-    public static ChickenProjectile SpawnStraight(Vector3 position, Vector3 direction, float range, int damage, float speed, float size, Material material, GameObject prefab = null)
+    public static ChickenProjectile SpawnStraight(Vector3 position, Vector3 direction, float range, float damage, float speed, float size, Material material, GameObject prefab = null)
     {
         ChickenProjectile p = Create(position, damage, speed, size, material, prefab);
         direction.y = 0f;
@@ -57,7 +57,7 @@ public class ChickenProjectile : MonoBehaviour
         return p;
     }
 
-    static ChickenProjectile Create(Vector3 position, int damage, float speed, float size, Material material, GameObject prefab)
+    static ChickenProjectile Create(Vector3 position, float damage, float speed, float size, Material material, GameObject prefab)
     {
         GameObject go;
         if (prefab != null)

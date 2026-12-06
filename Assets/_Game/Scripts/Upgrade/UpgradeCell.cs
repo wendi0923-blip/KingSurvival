@@ -1,32 +1,20 @@
-
 using UnityEngine;
 using TMPro;
 
 /// <summary>
-/// 업그레이드 칸.
-/// 낮(영업) + 영주가 칸 안이면 투입 간격마다 골드를 받는다.
-/// 다 채우면 결과를 적용하고 다음 칸을 연다.
+/// 고정형 업그레이드 칸. 시설·스탯마다 칸이 하나씩 있고, 그 칸에서 단계(Lv0~)만 오른다.
+/// 영업(낮) + 사장이 칸 안 + 소지금이 있으면 투입 간격마다 골드를 넣는다. 칸을 떠나도 넣은 양은 남는다.
+/// 비용을 다 채우면 단계 +1, 효과 적용, 같은 칸에 다음 단계 비용을 띄운다. 최대 단계면 칸을 숨긴다.
+/// 효과는 data 종류로 정한다: 창고(STORE) · 제조실(KITCHEN) · 포탑 슬롯(TUR-) · 사장 스탯(PLY-).
+/// 시작 시 Lv0 값을 대상에 넣는다 (데이터가 기준).
 /// </summary>
 public class UpgradeCell : MonoBehaviour
 {
     [Header("칸 데이터")]
-    [Tooltip("필요 골드")]
-    [SerializeField] private int requiredAmount = 100;
+    [SerializeField] private UpgradeData data;
 
-    [Tooltip("완료 시 지을 시설. 비우면 짓지 않음")]
-    [SerializeField] private FacilityData resultFacility;
-
-    [Tooltip("완료 시 창고 상한 증가량")]
-    [SerializeField] private int storageCapacityBonus;
-
-    [Tooltip("완료 시 제조실 업그레이드")]
-    [SerializeField] private bool upgradeKitchen;
-
-    [Tooltip("완료 후 열 칸")]
-    [SerializeField] private UpgradeCell nextCell;
-
-    [Tooltip("게임 시작 시 열린 상태인지")]
-    [SerializeField] private bool openOnStart;
+    [Tooltip("포탑 슬롯 칸만: 포탑을 세울 자리. 칸은 이 옆에 둔다")]
+    [SerializeField] private Transform turretSlot;
 
     [Header("판정 · 투입")]
     [Tooltip("진입 판정 영역 (XZ)")]
@@ -38,7 +26,7 @@ public class UpgradeCell : MonoBehaviour
     [SerializeField] private int goldPerDeposit = 5;
 
     [Header("참조 (비우면 씬에서 찾음)")]
-    [Tooltip("영주 위치 판정용")]
+    [Tooltip("사장 위치 판정용")]
     [SerializeField] private Backpack backpack;
 
     [SerializeField] private Wallet wallet;
@@ -58,55 +46,61 @@ public class UpgradeCell : MonoBehaviour
     [SerializeField] private Vector2 barSize = new Vector2(90f, 10f);
     [SerializeField] private Color barColor = new Color(0.95f, 0.8f, 0.2f);
 
+    public UpgradeData Data => data;
+    public int Level { get; private set; }
+    public bool IsMaxLevel => data == null || Level >= data.MaxLevel;
+    public bool IsUnlocked => !(data is TurretSlotUpgradeData slot) || Day > slot.unlockAfterRaid;
     public bool IsOpen { get; private set; }
-    public bool IsCompleted { get; private set; }
     public bool IsLordInside { get; private set; }
-    public int Remaining { get; private set; }
 
-    public int RequiredAmount => requiredAmount;
+    /// <summary>다음 단계 비용</summary>
+    public int RequiredAmount => data != null ? data.CostFor(Level + 1) : 0;
 
-    /// <summary>칸 이름 (말풍선 라벨 WorldLabel이 표시)</summary>
-    public string Title => ResultName();
+    /// <summary>다음 단계까지 남은 골드</summary>
+    public int Remaining => Mathf.Max(0, RequiredAmount - deposited);
 
-    public float Progress =>
-        requiredAmount > 0
-            ? 1f - (float)Remaining / requiredAmount
-            : 1f;
+    /// <summary>칸 이름</summary>
+    public string Title => data == null ? name : (string.IsNullOrEmpty(data.displayName) ? data.cellId : data.displayName);
 
+    public float Progress => RequiredAmount > 0 ? (float)deposited / RequiredAmount : 1f;
+
+    private int deposited;
     private float timer;
+    private ScarecrowTurret turret;
+    private LordMovement lordMovement;
+    private LordShotgun lordShotgun;
+    private LordHealth lordHealth;
+
+    static int Day => GameStateManager.Instance != null ? GameStateManager.Instance.Day : 1;
 
     void Start()
     {
-        if (backpack == null)
-            backpack = FindFirstObjectByType<Backpack>();
+        if (backpack == null) backpack = FindFirstObjectByType<Backpack>();
+        if (wallet == null) wallet = Wallet.Instance;
+        if (storehouse == null) storehouse = Storehouse.Instance;
+        if (kitchen == null) kitchen = FindFirstObjectByType<Kitchen>();
+        if (facilityManager == null) facilityManager = FacilityManager.Instance;
+        lordMovement = FindFirstObjectByType<LordMovement>();
+        lordShotgun = FindFirstObjectByType<LordShotgun>();
+        lordHealth = FindFirstObjectByType<LordHealth>();
 
-        if (wallet == null)
-            wallet = Wallet.Instance;
+        if (data == null)
+            Debug.LogWarning($"{name}: 업그레이드 데이터가 비어 있습니다.", this);
 
-        if (storehouse == null)
-            storehouse = Storehouse.Instance;
-
-        if (kitchen == null)
-            kitchen = FindFirstObjectByType<Kitchen>();
-
-        if (facilityManager == null)
-            facilityManager = FacilityManager.Instance;
-
-        Remaining = requiredAmount;
-
-        if (!IsOpen)
-            SetOpen(openOnStart);
+        Level = 0;
+        ApplyLevel(true);
+        RefreshOpen();
     }
 
-    public void SetOpen(bool open)
+    /// <summary>해금·최대 단계에 맞춰 칸을 보이거나 숨긴다.</summary>
+    void RefreshOpen()
     {
-        IsOpen = open && !IsCompleted;
+        bool open = data != null && !IsMaxLevel && IsUnlocked;
+        if (open == IsOpen && visual != null && visual.activeSelf == open) return;
 
-        if (visual != null)
-            visual.SetActive(IsOpen);
-
-        if (!IsOpen)
-            DebugWorldGui.Hide(this);
+        IsOpen = open;
+        if (visual != null) visual.SetActive(open);
+        if (!open) DebugWorldGui.Hide(this);
     }
 
     // 업그레이드 지불 소리: 돈이 빠지는 동안만 켜짐
@@ -115,7 +109,7 @@ public class UpgradeCell : MonoBehaviour
 
     void UpdatePaySound()
     {
-        bool on = !IsCompleted && Time.time < payingUntil;
+        bool on = IsOpen && Time.time < payingUntil;
         if (on == paySoundOn) return;
         paySoundOn = on;
         if (SFXManager.Instance != null) SFXManager.Instance.SetUpgradePaying(on);
@@ -123,19 +117,13 @@ public class UpgradeCell : MonoBehaviour
 
     void Update()
     {
+        RefreshOpen();
         UpdatePaySound();
 
-        IsLordInside =
-            IsOpen &&
-            backpack != null &&
-            Contains(backpack.transform.position);
+        IsLordInside = IsOpen && backpack != null && Contains(backpack.transform.position);
 
         GameStateManager gsm = GameStateManager.Instance;
-
-        if (!IsLordInside ||
-            wallet == null ||
-            gsm == null ||
-            gsm.CurrentState != GameState.Day)
+        if (!IsLordInside || wallet == null || gsm == null || gsm.CurrentState != GameState.Day)
         {
             timer = 0f;
             return;
@@ -143,129 +131,129 @@ public class UpgradeCell : MonoBehaviour
 
         timer += Time.deltaTime;
 
-        while (timer >= depositInterval && !IsCompleted)
+        while (timer >= depositInterval && IsOpen)
         {
             timer -= depositInterval;
 
-            int taken = wallet.TakeUpTo(
-                Mathf.Min(
-                    Mathf.Max(1, goldPerDeposit),
-                    Remaining
-                )
-            );
-
+            int taken = wallet.TakeUpTo(Mathf.Min(Mathf.Max(1, goldPerDeposit), Remaining));
             if (taken <= 0)
             {
                 timer = 0f;
                 break;
             }
 
-            Remaining -= taken;
+            deposited += taken;
             payingUntil = Time.time + depositInterval * 2.5f;
 
             if (Remaining <= 0)
-                Complete();
+                LevelUp();
         }
     }
 
     bool Contains(Vector3 world)
     {
-        Vector3 local =
-            transform.InverseTransformPoint(world);
-
+        Vector3 local = transform.InverseTransformPoint(world);
         return Mathf.Abs(local.x) <= areaSize.x * 0.5f &&
                Mathf.Abs(local.z) <= areaSize.y * 0.5f;
     }
 
     // -------------------------
-    // 업그레이드 완료
+    // 단계 올리기 · 효과
     // -------------------------
 
-    void Complete()
+    void LevelUp()
     {
-        Remaining = 0;
-        IsCompleted = true;
-
-        // 완료 즉시 라벨 숨김
-        SetOpen(false);
-
-        // 시설 건설
-        if (resultFacility != null)
-        {
-            if (facilityManager != null)
-            {
-                facilityManager.Build(
-                    resultFacility,
-                    transform.position
-                );
-            }
-            else
-            {
-                Debug.LogWarning(
-                    $"{name}: FacilityManager가 없어 시설을 짓지 못했습니다.",
-                    this
-                );
-            }
-        }
-
-        // 창고 확장
-        if (storageCapacityBonus > 0)
-        {
-            if (storehouse != null)
-            {
-                storehouse.IncreaseCapacity(storageCapacityBonus);
-
-                if (SFXManager.Instance != null)
-                    SFXManager.Instance.PlayScarecrowBuildSFX();
-            }
-            else
-            {
-                Debug.LogWarning(
-                    $"{name}: Storehouse가 없어 창고 확장을 적용하지 못했습니다.",
-                    this
-                );
-            }
-        }
-
-        // 제조실 업그레이드
-        if (upgradeKitchen)
-        {
-            if (kitchen != null)
-            {
-                kitchen.Upgrade();
-
-                if (SFXManager.Instance != null)
-                    SFXManager.Instance.PlayScarecrowBuildSFX();
-            }
-            else
-            {
-                Debug.LogWarning(
-                    $"{name}: Kitchen이 없어 제조실 업그레이드를 적용하지 못했습니다.",
-                    this
-                );
-            }
-        }
-
-        if (nextCell != null)
-            nextCell.SetOpen(true);
+        deposited = 0;
+        Level++;
+        ApplyLevel(false);
+        Debug.Log($"[업그레이드] {data.cellId} Lv{Level}" + (IsMaxLevel ? " (최대)" : $" / 다음 비용 {RequiredAmount}"), this);
+        RefreshOpen();
     }
 
-    // -------------------------
-    // 결과 이름
-    // -------------------------
-
-    string ResultName()
+    /// <summary>현재 단계 효과를 대상에 넣는다. initial이면 시작 시 Lv0 적용 (소리·이펙트 없음).</summary>
+    void ApplyLevel(bool initial)
     {
-        if (resultFacility != null)
-            return resultFacility.displayName;
+        switch (data)
+        {
+            case StoreUpgradeData store:
+                if (storehouse != null) storehouse.SetUpgrade(Level, store.StorageCapAt(Level));
+                else Missing("Storehouse");
+                break;
 
-        if (storageCapacityBonus > 0)
-            return "창고 확장";
+            case KitchenUpgradeData kd:
+                if (kitchen == null) { Missing("Kitchen"); break; }
+                if (initial) kitchen.Configure(kd.CraftTimeAt(0), KitchenMultipliers(kd));
+                else kitchen.Upgrade();
+                break;
 
-        return upgradeKitchen
-            ? "제조실 업그레이드"
-            : "";
+            case TurretSlotUpgradeData slot:
+                ApplyTurret(slot);
+                return; // 포탑 건설 소리는 FacilityManager 이벤트로 난다
+
+            case PlayerStatUpgradeData ply:
+                ApplyPlayerStat(ply);
+                break;
+        }
+
+        if (!initial && SFXManager.Instance != null)
+            SFXManager.Instance.PlayScarecrowBuildSFX();
     }
+
+    static float[] KitchenMultipliers(KitchenUpgradeData kd)
+    {
+        float baseTime = Mathf.Max(0.01f, kd.CraftTimeAt(0));
+        int count = Mathf.Max(1, kd.MaxLevel + 1);
+        float[] m = new float[count];
+        for (int i = 0; i < count; i++) m[i] = kd.CraftTimeAt(i) / baseTime;
+        return m;
+    }
+
+    void ApplyTurret(TurretSlotUpgradeData slot)
+    {
+        if (Level < 1) return;
+
+        if (turret == null)
+        {
+            if (facilityManager == null || slot.facility == null)
+            {
+                Missing(facilityManager == null ? "FacilityManager" : "포탑 FacilityData");
+                return;
+            }
+
+            Vector3 at = turretSlot != null ? turretSlot.position : transform.position;
+            FacilityManager.BuiltFacility built = facilityManager.Build(slot.facility, at);
+            turret = built.Instance.GetComponentInChildren<ScarecrowTurret>();
+        }
+
+        if (turret != null && slot.stats != null)
+            turret.SetStats(slot.stats.DamageAt(Level), slot.stats.AttackIntervalAt(Level), slot.stats.RangeAt(Level));
+    }
+
+    void ApplyPlayerStat(PlayerStatUpgradeData ply)
+    {
+        float v = ply.ValueAt(Level);
+        switch (ply.stat)
+        {
+            case PlayerStatType.moveSpeed:
+                if (lordMovement != null) lordMovement.MoveSpeed = v; else Missing("LordMovement");
+                break;
+            case PlayerStatType.backpackRatio:
+                if (backpack != null) backpack.StorageRatio = v; else Missing("Backpack");
+                break;
+            case PlayerStatType.shotDamage:
+                if (lordShotgun != null) lordShotgun.Damage = v; else Missing("LordShotgun");
+                break;
+            case PlayerStatType.shotInterval:
+                if (lordShotgun != null) lordShotgun.FireInterval = v; else Missing("LordShotgun");
+                break;
+            case PlayerStatType.maxHealth:
+                if (lordHealth != null) lordHealth.SetMaxHealth(Mathf.RoundToInt(v)); else Missing("LordHealth");
+                break;
+        }
+    }
+
+    void Missing(string what) =>
+        Debug.LogWarning($"{name}: {what}이(가) 없어 업그레이드 효과를 적용하지 못했습니다.", this);
 
     // -------------------------
     // 월드 UI
@@ -279,35 +267,15 @@ public class UpgradeCell : MonoBehaviour
             return;
         }
 
-        Vector3 world =
-            transform.position + Vector3.up * labelHeight;
+        Vector3 world = transform.position + Vector3.up * labelHeight;
+        string text = $"{Title} Lv{Level}\n골드 {Remaining}";
 
-        string text =
-            $"{ResultName()}\n골드 {Remaining}";
+        float bottom = DebugWorldGui.Label(this, world, text, labelFont, labelFontSize);
 
-        float bottom = DebugWorldGui.Label(
-            this,
-            world,
-            text,
-            labelFont,
-            labelFontSize
-        );
-
-        if (bottom < 0f ||
-            !DebugWorldGui.WorldToGui(world, out Vector2 p))
-        {
+        if (bottom < 0f || !DebugWorldGui.WorldToGui(world, out Vector2 p))
             return;
-        }
 
-        DebugWorldGui.Bar(
-            new Vector2(
-                p.x,
-                bottom + barSize.y * 0.5f + 2f
-            ),
-            barSize,
-            Progress,
-            barColor
-        );
+        DebugWorldGui.Bar(new Vector2(p.x, bottom + barSize.y * 0.5f + 2f), barSize, Progress, barColor);
     }
 
     void OnDisable()
@@ -325,12 +293,15 @@ public class UpgradeCell : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        Gizmos.color = IsCompleted ? Color.gray : Color.yellow;
+        Gizmos.color = Application.isPlaying && !IsOpen ? Color.gray : Color.yellow;
         Gizmos.matrix = transform.localToWorldMatrix;
+        Gizmos.DrawWireCube(Vector3.zero, new Vector3(areaSize.x, 0.1f, areaSize.y));
 
-        Gizmos.DrawWireCube(
-            Vector3.zero,
-            new Vector3(areaSize.x, 0.1f, areaSize.y)
-        );
+        if (turretSlot != null)
+        {
+            Gizmos.matrix = Matrix4x4.identity;
+            Gizmos.color = new Color(1f, 0.5f, 0.1f);
+            Gizmos.DrawWireCube(turretSlot.position + Vector3.up * 0.75f, new Vector3(1.5f, 1.5f, 1.5f));
+        }
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// 영주(사장)의 등짐. 마약식물·닭고기·치킨을 종류마다 따로 들고, 상한도 따로 있다.
-/// 상한 = 창고 상한 × 비율(기본 10%). 창고가 없으면 고정 상한을 쓴다.
+/// 상한 = 창고 상한 × 비율(사장 업그레이드 backpackRatio, 소수점 버림). 창고가 없으면 고정 상한을 쓴다.
 /// 종류마다 등 뒤에 한 줄씩 쌓아 보여주며, 쌓인 개수는 항상 보유량과 같다.
 /// </summary>
 public class Backpack : MonoBehaviour
@@ -52,6 +52,9 @@ public class Backpack : MonoBehaviour
     private int[] amounts;
     private List<GameObject>[] stacks;
 
+    /// <summary>등짐 상한 비율 (사장 업그레이드 PLY-CARRY). 상한 = 창고 상한 × 비율, 소수점 버림.</summary>
+    public float StorageRatio { get => storageRatio; set => storageRatio = Mathf.Clamp(value, 0.01f, 1f); }
+
     private Storehouse Store =>
         storehouse != null ? storehouse : Storehouse.Instance;
 
@@ -77,7 +80,7 @@ public class Backpack : MonoBehaviour
         Storehouse store = Store;
 
         return store != null
-            ? Mathf.FloorToInt(store.Capacity(type) * storageRatio)
+            ? Mathf.FloorToInt(store.Capacity(type) * storageRatio + 0.0001f) // float 오차로 12가 11이 되지 않게
             : capacityWithoutStorage;
     }
 

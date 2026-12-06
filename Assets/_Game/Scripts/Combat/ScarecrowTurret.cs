@@ -15,7 +15,7 @@ public class ScarecrowTurret : MonoBehaviour
         public float range = 8f;
         [Tooltip("공격 간격 (초)")]
         public float attackInterval = 1f;
-        public int damage = 1;
+        public float damage = 1f;
 
         [Header("투사체")]
         public float projectileSpeed = 10f;
@@ -27,6 +27,8 @@ public class ScarecrowTurret : MonoBehaviour
         public float muzzleHeight = 2f;
         [Tooltip("쏘는 동안 빙글빙글 도는 속도 (도/초). 0이면 목표를 바라봄")]
         public float spinSpeed = 540f;
+
+        public Settings Clone() => (Settings)MemberwiseClone();
     }
 
     [SerializeField] private Settings settings = new Settings();
@@ -43,6 +45,28 @@ public class ScarecrowTurret : MonoBehaviour
         groundPosition = ground;
         hasGround = true;
     }
+
+    /// <summary>
+    /// 업그레이드 칸이 단계별 스탯을 넣는다. 공유 설정을 이 포탑 전용 복사본으로 바꾼 뒤 수치만 덮어쓴다
+    /// (투사체 모양 등 나머지는 공유 설정 값을 그대로 쓴다).
+    /// </summary>
+    public void SetStats(float damage, float attackInterval, float range)
+    {
+        if (!ownsSettings)
+        {
+            settings = settings.Clone();
+            ownsSettings = true;
+        }
+        settings.damage = damage;
+        settings.attackInterval = attackInterval;
+        settings.range = range;
+    }
+
+    private bool ownsSettings;
+
+    public float Damage => settings.damage;
+    public float AttackInterval => settings.attackInterval;
+    public float Range => settings.range;
 
     Vector3 Ground => hasGround ? groundPosition : transform.position;
 

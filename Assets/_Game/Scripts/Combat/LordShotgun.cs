@@ -12,7 +12,7 @@ public class LordShotgun : MonoBehaviour
     [Tooltip("발사 간격 (초)")]
     [SerializeField] private float fireInterval = 0.6f;
     [Tooltip("투사체 한 발 피해")]
-    [SerializeField] private int damage = 1;
+    [SerializeField] private float damage = 1f;
     [Tooltip("한 번에 나가는 발수")]
     [SerializeField] private int pelletsPerShot = 1;
     [Tooltip("여러 발일 때 전체 퍼짐 각도 (도)")]
@@ -31,6 +31,11 @@ public class LordShotgun : MonoBehaviour
     [SerializeField] private LordHealth health;
     [Tooltip("급습(밤)일 때만 보이는 총 모델")]
     [SerializeField] private GameObject gunVisual;
+
+    /// <summary>한 발 피해 (사장 업그레이드 PLY-DAMAGE)</summary>
+    public float Damage { get => damage; set => damage = Mathf.Max(0f, value); }
+    /// <summary>발사 간격 (사장 업그레이드 PLY-FIRERATE)</summary>
+    public float FireInterval { get => fireInterval; set => fireInterval = Mathf.Max(0.01f, value); }
 
     private float cooldown;
     private bool armed;

@@ -17,6 +17,9 @@ public class LordMovement : MonoBehaviour
     [Tooltip("이동 방향 기준 카메라. 비우면 Main Camera")]
     [SerializeField] private Transform viewCamera;
 
+    /// <summary>이동 속도 (사장 업그레이드 PLY-SPEED)</summary>
+    public float MoveSpeed { get => moveSpeed; set => moveSpeed = Mathf.Max(0f, value); }
+
     private CharacterController controller;
     private float verticalVelocity;
 

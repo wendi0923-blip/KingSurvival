@@ -6,14 +6,15 @@ using UnityEngine;
 /// 창고. 낮(영업)에 영주가 넣기 영역에 서 있으면 등짐 자원을 투입 간격마다 1개씩 넣는다.
 /// 마약식물·닭고기만 보관한다. 치킨은 넣지 않고 등짐에 남는다 (ResourceType.IsStored).
 /// 자원 종류마다 같은 상한이 따로 걸리고, 가득 찬 종류는 더 넣지 않는다.
-/// 제조실이 TryTake로 꺼내 쓰고, 업그레이드 칸이 IncreaseCapacity로 상한을 늘린다(창고 확장).
+/// 제조실이 TryTake로 꺼내 쓰고, 업그레이드 칸(STORE)이 SetUpgrade로 단계와 상한을 정한다.
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public class Storehouse : MonoBehaviour
 {
     public static Storehouse Instance { get; private set; }
 
-    [SerializeField] private int baseCapacity = 200;
+    [Tooltip("종류별 상한. STORE 업그레이드 칸이 있으면 시작 시 그 데이터의 Lv0 값으로 덮어쓴다")]
+    [SerializeField] private int baseCapacity = 100;
 
     [Header("넣기")]
     [Tooltip("넣기 영역 중심. 비우면 이 오브젝트 위치")]
@@ -35,13 +36,13 @@ public class Storehouse : MonoBehaviour
     [Tooltip("사장이 이 거리(수평) 안에 있을 때만 라벨 표시. 0이면 항상 표시")]
     [SerializeField] private float labelShowRadius = 7f;
 
-    public int Level => 1 + upgradeCount;
+    /// <summary>업그레이드 단계. Lv0이 처음 상태</summary>
+    public int Level => upgradeCount;
 
     /// <summary>보관량이나 상한이 바뀔 때</summary>
     public event Action Changed;
 
     private int[] amounts;
-    private int bonusCapacity;
     private int upgradeCount;
     private float timer;
 
@@ -63,7 +64,7 @@ public class Storehouse : MonoBehaviour
         if (backpack == null)
             backpack = FindFirstObjectByType<Backpack>();
 
-        SetWarehouseVisual(Level);
+        SetWarehouseVisual(Level + 1);
     }
 
     void OnDestroy()
@@ -74,7 +75,7 @@ public class Storehouse : MonoBehaviour
 
     public int Get(ResourceType type) => amounts[(int)type];
 
-    public int Capacity(ResourceType type) => baseCapacity + bonusCapacity;
+    public int Capacity(ResourceType type) => baseCapacity;
 
     public bool IsFull(ResourceType type) => Get(type) >= Capacity(type);
 
@@ -112,21 +113,19 @@ public class Storehouse : MonoBehaviour
         return taken;
     }
 
-    /// <summary>모든 종류의 상한을 amount만큼 늘린다 (창고 확장).</summary>
-    public void IncreaseCapacity(int amount)
+    /// <summary>업그레이드 단계(Lv0~)와 종류별 상한을 정한다 (STORE 칸).</summary>
+    public void SetUpgrade(int level, int capacity)
     {
-        bool isFirstUpgrade = Level < 2;
+        // Lv0 → Lv1 처음 오를 때만 2단계 외형으로 바꾸고 이펙트 재생
+        bool isFirstUpgrade = upgradeCount < 1 && level >= 1;
 
-        bonusCapacity += amount;
-        upgradeCount++;
+        upgradeCount = Mathf.Max(0, level);
+        baseCapacity = Mathf.Max(0, capacity);
 
-        // 첫 업그레이드 시에만 Lv2 외형으로 변경하고 이펙트 재생
         if (isFirstUpgrade)
-        {
-            SetWarehouseVisual(2);
             PlayUpgradeEffect();
-        }
 
+        SetWarehouseVisual(Level + 1);
         Changed?.Invoke();
     }
 

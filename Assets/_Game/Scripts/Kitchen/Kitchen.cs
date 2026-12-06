@@ -14,7 +14,7 @@ public class Kitchen : MonoBehaviour
     [SerializeField] private int chickenMeatCost = 1;
     [SerializeField] private float craftTime = 3f;
 
-    [Tooltip("단계별 제조 시간 배율. [0]이 기본(Lv1)")]
+    [Tooltip("단계별 제조 시간 배율. [0]이 기본(Lv0). KITCHEN 업그레이드 칸이 있으면 시작 시 데이터로 덮어쓴다")]
     [SerializeField] private float[] craftTimeMultipliers = { 1f, 0.7f, 0.5f };
 
     [Header("제조실 외형")]
@@ -48,7 +48,18 @@ public class Kitchen : MonoBehaviour
 
     public event System.Action ChickenCrafted;
 
-    public int Level => 1 + upgradeCount;
+    /// <summary>업그레이드 단계. Lv0이 처음 상태</summary>
+    public int Level => upgradeCount;
+
+    /// <summary>
+    /// 기본 제조 시간과 단계별 배율을 정한다 (KITCHEN 업그레이드 칸이 시작 시 데이터로 넣는다).
+    /// 배율 [i] = i단계 제조 시간 / 기본 제조 시간.
+    /// </summary>
+    public void Configure(float baseCraftTime, float[] multipliers)
+    {
+        craftTime = Mathf.Max(0.01f, baseCraftTime);
+        craftTimeMultipliers = multipliers;
+    }
 
     public float CraftTime => craftTime * Multiplier;
 
@@ -109,7 +120,7 @@ public class Kitchen : MonoBehaviour
 
         upgradeCount++;
 
-        if (Level == 2)
+        if (Level == 1) // Lv0 → Lv1 처음 오를 때만 2단계 외형 + 이펙트
         {
             SetKitchenVisual(2);
             PlayUpgradePopEffect();

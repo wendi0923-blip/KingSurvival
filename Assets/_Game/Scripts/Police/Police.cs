@@ -28,7 +28,7 @@ public class Police : MonoBehaviour
     public Vector3 AimPoint => transform.position + Vector3.up * aimHeight;
 
     private PoliceData data;
-    private int health;
+    private float health;
     private SalesShop shop;
     private LordHealth lord;
     private NavMeshAgent agent;
@@ -145,11 +145,11 @@ public class Police : MonoBehaviour
         return d.magnitude;
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
         if (!IsAlive) return;
 
-        health = Mathf.Max(0, health - damage);
+        health = Mathf.Max(0f, health - damage);
         if (health > 0)
         {
             if (anim != null) anim.Trigger("Hit");
@@ -195,6 +195,6 @@ public class Police : MonoBehaviour
         if (data == null || !IsAlive) return;
         if (!DebugWorldGui.WorldToGui(transform.position + Vector3.up * healthBarHeight, out Vector2 p)) return;
 
-        DebugWorldGui.Bar(p, healthBarSize, (float)health / data.maxHealth, new Color(0.3f, 0.55f, 1f));
+        DebugWorldGui.Bar(p, healthBarSize, health / data.maxHealth, new Color(0.3f, 0.55f, 1f));
     }
 }
