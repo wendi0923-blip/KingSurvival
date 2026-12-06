@@ -208,6 +208,12 @@ public class Storehouse : MonoBehaviour
         if (amounts == null)
             return;
 
+        if (WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
+        {
+            DebugWorldGui.Hide(this);
+            return;
+        }
+
         string text = $"창고 Lv{Level}";
 
         foreach (ResourceType type in ResourceTypeExtensions.All)

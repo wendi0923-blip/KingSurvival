@@ -63,6 +63,9 @@ public class UpgradeCell : MonoBehaviour
 
     public int RequiredAmount => requiredAmount;
 
+    /// <summary>칸 이름 (말풍선 라벨 WorldLabel이 표시)</summary>
+    public string Title => ResultName();
+
     public float Progress =>
         requiredAmount > 0
             ? 1f - (float)Remaining / requiredAmount
@@ -253,7 +256,7 @@ public class UpgradeCell : MonoBehaviour
 
     void OnGUI()
     {
-        if (!IsOpen)
+        if (!IsOpen || WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
         {
             DebugWorldGui.Hide(this);
             return;

@@ -52,6 +52,9 @@ public class Kitchen : MonoBehaviour
 
     public bool IsCrafting { get; private set; }
 
+    /// <summary>정지 이유 ('MAX', '재료 부족'). 없으면 null. 말풍선 라벨 WorldLabel이 표시</summary>
+    public string Status => status;
+
     public float Progress =>
         IsCrafting && CraftTime > 0f
             ? Mathf.Clamp01(elapsed / CraftTime)
@@ -273,6 +276,12 @@ public class Kitchen : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldLabel.Covers(this)) // 말풍선 라벨이 있으면 대신 표시
+        {
+            DebugWorldGui.Hide(this);
+            return;
+        }
+
         Vector3 world =
             transform.position + Vector3.up * labelHeight;
 

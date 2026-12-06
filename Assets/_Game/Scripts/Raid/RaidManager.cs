@@ -26,7 +26,10 @@ public class RaidManager : MonoBehaviour
 
     [Header("급습")]
     [Tooltip("급습 시간 (초)")]
-    [SerializeField] private float raidDuration = 180f;
+    [SerializeField] private float raidDuration = 60f;
+
+    [Tooltip("켜면 이번 웨이브 경찰이 다 나온 뒤 모두 잡혔을 때 바로 성공으로 끝낸다")]
+    [SerializeField] private bool endWhenAllPoliceDown = true;
 
     [Tooltip("'N차 급습' 텍스트를 띄우는 시간 (초)")]
     [SerializeField] private float bannerTime = 2f;
@@ -320,10 +323,17 @@ public class RaidManager : MonoBehaviour
         {
             Judge(gsm, RaidOutcome.Seized);
         }
-        else if (RaidRemaining <= 0f)
+        else if (RaidRemaining <= 0f || (endWhenAllPoliceDown && AllPoliceDown()))
         {
             Judge(gsm, RaidOutcome.Success);
         }
+    }
+
+    /// <summary>이번 웨이브를 다 만들었고 살아 있는 경찰이 없다.</summary>
+    bool AllPoliceDown()
+    {
+        return policeSpawner != null && policeSpawner.TotalCount > 0 && policeSpawner.IsSpawningDone
+            && policeSpawner.SpawnedCount >= policeSpawner.TotalCount && policeSpawner.AliveCount == 0;
     }
 
     void BeginRaid()
