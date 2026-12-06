@@ -7,7 +7,7 @@ using UnityEngine;
 public class PoliceBullet : MonoBehaviour
 {
     [Tooltip("도착 지점에서 사장이 이 수평 거리 안이면 명중")]
-    [SerializeField] private float hitRadius = 0.8f;
+    [SerializeField] private float hitRadius = 1f;
     [SerializeField] private float defaultSize = 0.15f;
 
     private LordHealth lord;

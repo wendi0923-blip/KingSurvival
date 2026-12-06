@@ -6,6 +6,7 @@ using UnityEngine;
 /// 경찰 웨이브. 급습이 시작되면(RaidManager가 StartWave 호출) 스폰 자리를 번갈아 생성 간격마다 1마리씩 만든다.
 /// 차수별 마릿수 · 간격 · 경찰 종류는 데이터다 (덮어쓰기 배열이 없으면 공식).
 /// 남은 경찰 수(AliveCount)와 생성 완료 여부를 2-4 승패 판정이 읽는다.
+/// spawnWindow 안에 웨이브가 다 나오도록, 마릿수가 많으면 생성 간격을 자동으로 줄인다.
 /// </summary>
 public class PoliceSpawner : MonoBehaviour
 {
@@ -22,9 +23,12 @@ public class PoliceSpawner : MonoBehaviour
     [Header("차수별 구성")]
     [Tooltip("차수별 덮어쓰기. [0]=1차. 비었거나 범위 밖이면 아래 공식")]
     [SerializeField] private Wave[] wavesByRound;
-    [SerializeField] private int firstRoundCount = 5;
-    [SerializeField] private int increasePerRound = 3;
-    [SerializeField] private float spawnInterval = 6f;
+    [SerializeField] private int firstRoundCount = 8;
+    [SerializeField] private int increasePerRound = 4;
+    [Tooltip("기본 생성 간격 (초)")]
+    [SerializeField] private float spawnInterval = 3f;
+    [Tooltip("웨이브를 이 시간(초) 안에 다 내보낸다. 마릿수가 많으면 간격을 줄임. 0이면 끔")]
+    [SerializeField] private float spawnWindow = 40f;
     [SerializeField] private PoliceData defaultPolice;
 
     [Header("스폰 자리 (번갈아 사용)")]
@@ -73,6 +77,8 @@ public class PoliceSpawner : MonoBehaviour
     public void StartWave(int round)
     {
         current = WaveFor(round);
+        if (spawnWindow > 0f && current.count > 1)
+            current.spawnInterval = Mathf.Min(current.spawnInterval, spawnWindow / (current.count - 1));
         SpawnedCount = 0;
         timer = 0f; // 첫 마리는 바로
         IsSpawning = current.count > 0;

@@ -13,7 +13,7 @@ public class ChickenProjectile : MonoBehaviour
     [Tooltip("유도: 목표와 이 거리 안이면 명중")]
     [SerializeField] private float hitDistance = 0.3f;
     [Tooltip("직선: 경찰 중심과 이 수평 거리 안이면 명중 (경찰 캡슐 반지름 0.5 + 여유)")]
-    [SerializeField] private float hitRadius = 0.6f;
+    [SerializeField] private float hitRadius = 0.8f;
     [Tooltip("이 시간이 지나면 그냥 사라짐 (안전장치)")]
     [SerializeField] private float maxLifetime = 5f;
 

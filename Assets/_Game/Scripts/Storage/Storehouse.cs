@@ -138,6 +138,7 @@ public class Storehouse : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldLabel.Covers(this)) return; // Canvas 말풍선 라벨이 대신 표시
         if (amounts == null) return;
 
         string text = $"창고 Lv{Level}";

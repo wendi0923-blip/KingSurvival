@@ -21,7 +21,7 @@ MonoBehaviour:
   attackRange: 6
   ranged: 1
   bulletSpeed: 18
-  muzzleHeight: 1.2
+  muzzleHeight: 1.6800001
   bulletPrefab: {fileID: 0}
   material: {fileID: 2100000, guid: f2681dc1466e17c458c7b5abd9c589a5, type: 2}
   prefab: {fileID: 4358590267334932944, guid: dd2fb1c7d7bbe044fbe63f1306b9a164, type: 3}

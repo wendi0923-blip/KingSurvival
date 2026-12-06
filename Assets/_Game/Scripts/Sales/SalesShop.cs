@@ -117,6 +117,7 @@ public class SalesShop : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldLabel.Covers(this)) return; // Canvas 말풍선 라벨이 대신 표시
         GameStateManager gsm = GameStateManager.Instance;
         bool night = gsm != null && gsm.CurrentState == GameState.Night;
         Vector3 world = transform.position + Vector3.up * labelHeight;

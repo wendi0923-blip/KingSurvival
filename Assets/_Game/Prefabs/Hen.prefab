@@ -444,7 +444,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_LocalScale: {x: 2.6, y: 2.6, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8775832330207732618}
@@ -485,12 +485,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b217cd3a659799e468e82f5ec7057cca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deer
-  healthBarHeight: 1.1
+  healthBarHeight: 1.9066666
   healthBarSize: {x: 50, y: 7}
   animator: {fileID: 0}
   moveParam: Vert
   stateParam: State
   animDamp: 0.1
+  hitColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  hitFlashTime: 0.15
+  knockbackDistance: 0.25
+  knockbackTime: 0.12
+  hitPunchScale: 0.15
 --- !u!1 &4300752066897009715
 GameObject:
   m_ObjectHideFlags: 0

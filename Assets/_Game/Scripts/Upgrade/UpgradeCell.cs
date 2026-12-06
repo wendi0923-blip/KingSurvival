@@ -48,6 +48,8 @@ public class UpgradeCell : MonoBehaviour
     public bool IsLordInside { get; private set; }
     public int Remaining { get; private set; }
     public int RequiredAmount => requiredAmount;
+    /// <summary>화면에 표시하는 이름 (말풍선 라벨용)</summary>
+    public string Title => ResultName();
     public float Progress => requiredAmount > 0 ? 1f - (float)Remaining / requiredAmount : 1f;
 
     private float timer;
@@ -138,6 +140,7 @@ public class UpgradeCell : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldLabel.Covers(this)) return; // Canvas 말풍선 라벨이 대신 표시
         if (!IsOpen) return;
 
         Vector3 world = transform.position + Vector3.up * labelHeight;

@@ -14,12 +14,12 @@ public class Police : MonoBehaviour
     static readonly List<Police> all = new List<Police>();
     public static IReadOnlyList<Police> All => all;
 
-    [SerializeField] private float healthBarHeight = 2.4f;
+    [SerializeField] private float healthBarHeight = 3.3f;
     [SerializeField] private Vector2 healthBarSize = new Vector2(50f, 7f);
     [Tooltip("목적지 다시 계산 간격 (초)")]
     [SerializeField] private float repathInterval = 0.25f;
     [Tooltip("투사체가 노리는 높이")]
-    [SerializeField] private float aimHeight = 1f;
+    [SerializeField] private float aimHeight = 1.4f;
     [Tooltip("쓰러지는 애니메이션을 보여 준 뒤 사라지는 시간 (애니메이션 없으면 바로 사라짐)")]
     [SerializeField] private float deathRemoveDelay = 1.5f;
 

@@ -36,6 +36,8 @@ public class Kitchen : MonoBehaviour
     public int Level => 1 + upgradeCount;
     public float CraftTime => craftTime * Multiplier;
     public bool IsCrafting { get; private set; }
+    /// <summary>정지 이유 ('재료 부족', 'MAX'), 없으면 null (말풍선 라벨용)</summary>
+    public string Status => status;
     public float Progress => IsCrafting && CraftTime > 0f ? Mathf.Clamp01(elapsed / CraftTime) : 0f;
 
     float Multiplier
@@ -141,6 +143,7 @@ public class Kitchen : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldLabel.Covers(this)) return; // Canvas 말풍선 라벨이 대신 표시
         Vector3 world = transform.position + Vector3.up * labelHeight;
         string text = $"제조실 Lv{Level} ({CraftTime:0.#}초)";
         if (status != null) text += $"\n{status}";

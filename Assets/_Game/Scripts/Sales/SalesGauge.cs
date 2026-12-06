@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 /// <summary>
@@ -84,6 +84,7 @@ public class SalesGauge : MonoBehaviour
 
     void OnGUI()
     {
+        if (GameHud.Active) return; // Canvas HUD가 대신 표시
         style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         style.fontSize = fontSize;
 

@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 급습 흐름 (2-1 · 2-4 · 2-5). 판매 게이지 '가득 참'을 받으면 경고(임시 3초) 후 상태를 밤(N차 급습)으로 바꾼다.
 /// 밤에 들어가면 판매점 체력을 채우고, 경찰 웨이브를 시작하고, 조명을 바꾸고, 급습 시간을 센다.
-/// 판정: 3분을 버티면 성공, 사장 체포 또는 판매점 체력 0(압수)이면 실패. 판정 즉시 결과 상태로 바꾼다.
+/// 판정: 급습 시간(임시 1분)을 버티거나 이번 웨이브 경찰을 모두 잡으면 성공, 사장 체포 또는 판매점 체력 0(압수)이면 실패. 판정 즉시 결과 상태로 바꾼다.
 /// 밤을 벗어나면(판정 · F1/F3 등 모든 경우) 경찰 생성을 멈추고 경찰 · 투사체를 지운다. 조명은 영업으로 돌아갈 때 되돌린다.
 /// 실패: 소지금 · 창고 원재료를 각각 무작위 비율만큼 약탈, 판매 게이지 0, 계속을 누르면 같은 N차 영업.
 /// 성공: 골드 꾸러미 수령 후 계속을 누르면 N+1차 영업, 판매 게이지 0(다음 필요량).
@@ -29,7 +29,9 @@ public class RaidManager : MonoBehaviour
 
     [Header("급습")]
     [Tooltip("급습 시간 (초)")]
-    [SerializeField] private float raidDuration = 180f;
+    [SerializeField] private float raidDuration = 60f;
+    [Tooltip("켜면 이번 웨이브 경찰이 다 나온 뒤 모두 잡혔을 때 바로 성공으로 끝낸다")]
+    [SerializeField] private bool endWhenAllPoliceDown = true;
     [Tooltip("'N차 급습' 텍스트를 띄우는 시간 (초)")]
     [SerializeField] private float bannerTime = 2f;
 
@@ -215,7 +217,14 @@ public class RaidManager : MonoBehaviour
         RaidRemaining = Mathf.Max(0f, RaidRemaining - Time.deltaTime);
         if (lordHealth != null && lordHealth.IsArrested) Judge(gsm, RaidOutcome.Arrested);
         else if (salesShop != null && salesShop.Health <= 0) Judge(gsm, RaidOutcome.Seized);
-        else if (RaidRemaining <= 0f) Judge(gsm, RaidOutcome.Success);
+        else if (RaidRemaining <= 0f || (endWhenAllPoliceDown && AllPoliceDown())) Judge(gsm, RaidOutcome.Success);
+    }
+
+    /// <summary>이번 웨이브를 다 만들었고 살아 있는 경찰이 없다.</summary>
+    bool AllPoliceDown()
+    {
+        return policeSpawner != null && policeSpawner.TotalCount > 0 && policeSpawner.IsSpawningDone
+            && policeSpawner.SpawnedCount >= policeSpawner.TotalCount && policeSpawner.AliveCount == 0;
     }
 
     void BeginRaid()
@@ -373,7 +382,7 @@ public class RaidManager : MonoBehaviour
 
         centerStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
 
-        if (IsWarning)
+        if (IsWarning && !GameHud.Active) // Canvas HUD가 있으면 HUD가 표시
         {
             centerStyle.fontSize = warningFontSize;
             centerStyle.normal.textColor = new Color(1f, 0.3f, 0.25f);
@@ -387,7 +396,7 @@ public class RaidManager : MonoBehaviour
             return;
         }
 
-        if (!IsRaiding) return;
+        if (!IsRaiding || GameHud.Active) return;
 
         if (bannerTimer > 0f)
         {
