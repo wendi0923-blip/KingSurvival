@@ -69,7 +69,7 @@ MonoBehaviour:
   chickenPrefabs:
   - {fileID: 4880677691301771025, guid: 7740510c9267bb54abf800184c1bc394, type: 3}
   spawnCount: 12
-  spawnOffset: {x: 0, y: 1.4, z: 0}
+  spawnOffset: {x: 0, y: 1, z: 0}
   launchForce: 5
   upwardForce: 3
   randomTorque: 8
@@ -86,12 +86,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff220d286ab659e4198f42b10aa9b924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PoliceWhiteBurst
-  particleCount: 28
-  burstHeight: 1.4
+  particleCount: 30
+  burstHeight: 1
   burstRadius: 0.35
   particleSpeed: 2.5
-  particleSize: 0.45
-  particleLifetime: 0.75
+  particleSize: 2
+  particleLifetime: 2
+  upwardSpeed: 1.2
+  spreadSpeed: 0.5
+  noiseStrength: 0.6
+  smokeSizeMin: 0.7
+  smokeSizeMax: 1.4
   flashSize: 2.5
   flashDuration: 0.3
 --- !u!1001 &256533337894711768
@@ -197,24 +202,12 @@ PrefabInstance:
       value: Character_SWAT_A_1
       objectReference: {fileID: 0}
     - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.182
+      value: 0.13
       objectReference: {fileID: 0}
     - target: {fileID: 5531305968217405523, guid: ea9476d7d0a5df44b9e7228ebdec0a0c, type: 3}
       propertyPath: m_LocalPosition.z

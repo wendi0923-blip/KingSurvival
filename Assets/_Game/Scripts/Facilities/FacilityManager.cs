@@ -85,8 +85,21 @@ public class FacilityManager : MonoBehaviour
         }
         go.name = $"Facility_{data.type}";
         AddNavMeshObstacle(go, data, data.prefab == null);
-        if (data.type == FacilityType.ScarecrowTurret && go.GetComponentInChildren<ScarecrowTurret>() == null)
-            go.AddComponent<ScarecrowTurret>().Init(turretSettings, position);
+
+        if (data.type == FacilityType.ScarecrowTurret)
+        {
+            if (go.GetComponentInChildren<ScarecrowTurret>() == null)
+            {
+                go.AddComponent<ScarecrowTurret>()
+                    .Init(turretSettings, position);
+            }
+
+            // 허수아비 포탑 건설 완료 시 뿅 이펙트
+            Vector3 effectPosition = go.transform.position
+                                     + Vector3.up * 1f;
+
+            KitchenUpgradePopEffect.Play(effectPosition);
+        }
 
         PushLordOut(position, data.size);
 
@@ -134,6 +147,17 @@ public class FacilityManager : MonoBehaviour
     void OnGUI()
     {
         foreach (BuiltFacility f in built)
-            DebugWorldGui.Label(f.Position + Vector3.up * (f.Data.size.y + labelOffset), f.Data.displayName);
+        {
+            if (f.Instance == null) continue;
+
+            DebugWorldGui.Label(
+                this,
+                f.Position + Vector3.up * (f.Data.size.y + labelOffset),
+                f.Data.displayName,
+                null,
+                16,
+                f.Instance.GetInstanceID()
+            );
+        }
     }
 }
