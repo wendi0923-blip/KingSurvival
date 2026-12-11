@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 제조실.
 /// 낮(영업)에 영주가 제조 영역 안에 서 있으면 창고 재료로 치킨을 만든다.
-/// 업그레이드 시 제조 시간이 단축되고 외형이 Lv2로 변경된다.
+/// 기본은 Lv1이며 업그레이드 시 Lv2 외형으로 변경되고 제조 시간이 단축된다.
 /// Lv2로 변경될 때 귀여운 뿅 이펙트를 재생한다.
 /// </summary>
 public class Kitchen : MonoBehaviour
@@ -14,7 +14,7 @@ public class Kitchen : MonoBehaviour
     [SerializeField] private int chickenMeatCost = 1;
     [SerializeField] private float craftTime = 3f;
 
-    [Tooltip("단계별 제조 시간 배율. [0]이 기본(Lv0). KITCHEN 업그레이드 칸이 있으면 시작 시 데이터로 덮어쓴다")]
+    [Tooltip("단계별 제조 시간 배율. [0]은 Lv1, [1]은 Lv2")]
     [SerializeField] private float[] craftTimeMultipliers = { 1f, 0.7f, 0.5f };
 
     [Header("제조실 외형")]
@@ -25,7 +25,7 @@ public class Kitchen : MonoBehaviour
     [Tooltip("업그레이드 시 재생할 흰색 뿅 이펙트 프리팹")]
     [SerializeField] private ParticleSystem upgradePopEffectPrefab;
 
-    [Tooltip("이펙트가 생성될 위치. 비우면 Lv2 제조실 위치")]
+    [Tooltip("이펙트가 생성될 위치")]
     [SerializeField] private Transform upgradeEffectPoint;
 
     [Tooltip("이펙트 생성 위치 보정")]
@@ -48,24 +48,21 @@ public class Kitchen : MonoBehaviour
 
     public event System.Action ChickenCrafted;
 
-    /// <summary>업그레이드 단계. Lv0이 처음 상태</summary>
-    public int Level => upgradeCount;
+    // 내부 업그레이드 단계는 0부터, 실제 표시 레벨은 1부터
+    public int Level => 1 + upgradeCount;
 
-    /// <summary>
-    /// 기본 제조 시간과 단계별 배율을 정한다 (KITCHEN 업그레이드 칸이 시작 시 데이터로 넣는다).
-    /// 배율 [i] = i단계 제조 시간 / 기본 제조 시간.
-    /// </summary>
     public void Configure(float baseCraftTime, float[] multipliers)
     {
         craftTime = Mathf.Max(0.01f, baseCraftTime);
-        craftTimeMultipliers = multipliers;
+
+        if (multipliers != null && multipliers.Length > 0)
+            craftTimeMultipliers = multipliers;
     }
 
     public float CraftTime => craftTime * Multiplier;
 
     public bool IsCrafting { get; private set; }
 
-    /// <summary>정지 이유 ('MAX', '재료 부족'). 없으면 null.</summary>
     public string Status => status;
 
     public float Progress =>
@@ -86,10 +83,7 @@ public class Kitchen : MonoBehaviour
                 return 1f;
 
             return craftTimeMultipliers[
-                Mathf.Min(
-                    upgradeCount,
-                    craftTimeMultipliers.Length - 1
-                )
+                Mathf.Clamp(upgradeCount, 0, craftTimeMultipliers.Length - 1)
             ];
         }
     }
@@ -102,7 +96,8 @@ public class Kitchen : MonoBehaviour
         if (storehouse == null)
             storehouse = Storehouse.Instance;
 
-        SetKitchenVisual(1);
+        // 게임 시작 시 기본 Lv1 외형
+        SetKitchenVisual(Level);
     }
 
     // -------------------------
@@ -120,9 +115,10 @@ public class Kitchen : MonoBehaviour
 
         upgradeCount++;
 
-        if (Level == 1) // Lv0 → Lv1 처음 오를 때만 2단계 외형 + 이펙트
+        // Lv1 → Lv2가 되는 순간에만 외형 변경 및 이펙트 재생
+        if (Level == 2)
         {
-            SetKitchenVisual(2);
+            SetKitchenVisual(Level);
             PlayUpgradePopEffect();
         }
 
@@ -157,25 +153,17 @@ public class Kitchen : MonoBehaviour
     // 업그레이드 이펙트
     // -------------------------
 
-
-
     void PlayUpgradePopEffect()
     {
-        // 제조실 루트 오브젝트 위치를 기준으로 생성
         Vector3 effectPosition = transform.position;
 
-        // 별도 위치를 지정했다면 해당 위치를 우선 사용
         if (upgradeEffectPoint != null)
-        {
             effectPosition = upgradeEffectPoint.position;
-        }
 
         effectPosition += upgradeEffectOffset;
 
         KitchenUpgradePopEffect.Play(effectPosition);
     }
-
-
 
     // -------------------------
     // 제조 시스템
@@ -289,7 +277,7 @@ public class Kitchen : MonoBehaviour
 
     void OnGUI()
     {
-        if (!DebugWorldGui.IsNear(this, labelShowRadius)) // 사장이 멀면 숨김
+        if (!DebugWorldGui.IsNear(this, labelShowRadius))
         {
             DebugWorldGui.Hide(this);
             return;

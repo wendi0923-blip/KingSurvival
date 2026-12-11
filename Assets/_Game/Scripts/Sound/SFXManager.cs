@@ -23,10 +23,13 @@ public class SFXManager : MonoBehaviour
 
     [Tooltip("Chicken hit (every hit)")]
     [SerializeField] private AudioClip chickenHitSFX;
+
     [Tooltip("upgrade cell paying (loops while paying)")]
     [SerializeField] private AudioClip upgradePaySFX;
+
     [Range(0f, 1f)]
     [SerializeField] private float upgradePayVolume = 1f;
+
     [SerializeField] private float upgradePayFadeOut = 0.2f;
 
     [Header("설정")]
@@ -40,6 +43,9 @@ public class SFXManager : MonoBehaviour
     [SerializeField] private Kitchen kitchen;
 
     private FacilityManager facilityManager;
+
+    private AudioSource payLoop;
+    private Coroutine payFade;
 
     void Awake()
     {
@@ -73,20 +79,17 @@ public class SFXManager : MonoBehaviour
 
         facilityManager = FacilityManager.Instance;
 
-        // 치킨 판매 이벤트
         if (salesShop != null)
             salesShop.Sold += OnChickenSold;
 
-        // 치킨 제작 이벤트
         if (kitchen != null)
             kitchen.ChickenCrafted += OnChickenCrafted;
 
-        // 허수아비 건설 이벤트
         if (facilityManager != null)
             facilityManager.FacilityBuilt += OnFacilityBuilt;
 
-        // 치킨 사망 이벤트
-        Deer.DeerDied += OnChickenDied;
+        // 기존 DeerDied 이벤트 대신 사운드 허용 여부를 전달받는다.
+        Deer.DeerDiedWithSfx += OnChickenDied;
     }
 
     void OnDestroy()
@@ -100,7 +103,7 @@ public class SFXManager : MonoBehaviour
         if (facilityManager != null)
             facilityManager.FacilityBuilt -= OnFacilityBuilt;
 
-        Deer.DeerDied -= OnChickenDied;
+        Deer.DeerDiedWithSfx -= OnChickenDied;
 
         if (Instance == this)
             Instance = null;
@@ -111,8 +114,11 @@ public class SFXManager : MonoBehaviour
     // -------------------------
 
     // 치킨 사망
-    void OnChickenDied()
+    void OnChickenDied(bool playSfx)
     {
+        if (!playSfx)
+            return;
+
         PlaySFX(chickenDeathSFX);
     }
 
@@ -132,74 +138,76 @@ public class SFXManager : MonoBehaviour
     void OnFacilityBuilt(FacilityManager.BuiltFacility facility)
     {
         if (facility.Data.type == FacilityType.ScarecrowTurret)
-        {
             PlaySFX(scarecrowBuildSFX);
-        }
     }
 
     // -------------------------
     // 추가 효과음
     // -------------------------
 
-    // 치킨총 발사
     public void PlayChickenGunSFX()
     {
         PlaySFX(chickenGunSFX);
     }
 
-    // 마약식물 수집
     public void PlayDrugPlantGatherSFX()
     {
         PlaySFX(drugPlantGatherSFX);
     }
 
-    // 경찰 사망
     public void PlayPoliceDeathSFX()
     {
         PlaySFX(policeDeathSFX);
     }
 
-    // 치킨 피격
     public void PlayChickenHitSFX()
     {
         PlaySFX(chickenHitSFX);
     }
 
     // -------------------------
-    // 허수아비 건설 및 업그레이드 효과음
+    // 허수아비 건설 및 업그레이드
     // -------------------------
 
-    // 창고 확장 및 제조실 업그레이드 등에서 호출
     public void PlayScarecrowBuildSFX()
     {
         PlaySFX(scarecrowBuildSFX);
     }
 
     // -------------------------
-    // 공통 효과음 재생
+    // 업그레이드 결제 루프
     // -------------------------
-
-// upgrade paying loop
-    private AudioSource payLoop;
-    private Coroutine payFade;
 
     public void SetUpgradePaying(bool paying)
     {
-        if (upgradePaySFX == null) return;
+        if (upgradePaySFX == null)
+            return;
+
         if (payLoop == null)
         {
             payLoop = gameObject.AddComponent<AudioSource>();
             payLoop.playOnAwake = false;
             payLoop.loop = true;
             payLoop.spatialBlend = 0f;
-            if (audioSource != null) payLoop.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+
+            if (audioSource != null)
+                payLoop.outputAudioMixerGroup =
+                    audioSource.outputAudioMixerGroup;
         }
-        if (payFade != null) { StopCoroutine(payFade); payFade = null; }
+
+        if (payFade != null)
+        {
+            StopCoroutine(payFade);
+            payFade = null;
+        }
+
         if (paying)
         {
             payLoop.clip = upgradePaySFX;
             payLoop.volume = volume * upgradePayVolume;
-            if (!payLoop.isPlaying) payLoop.Play();
+
+            if (!payLoop.isPlaying)
+                payLoop.Play();
         }
         else if (payLoop.isPlaying)
         {
@@ -211,15 +219,27 @@ public class SFXManager : MonoBehaviour
     {
         float start = payLoop.volume;
         float t = 0f;
+
         while (t < upgradePayFadeOut)
         {
             t += Time.unscaledDeltaTime;
-            payLoop.volume = Mathf.Lerp(start, 0f, t / Mathf.Max(0.01f, upgradePayFadeOut));
+
+            payLoop.volume = Mathf.Lerp(
+                start,
+                0f,
+                t / Mathf.Max(0.01f, upgradePayFadeOut)
+            );
+
             yield return null;
         }
+
         payLoop.Stop();
         payFade = null;
     }
+
+    // -------------------------
+    // 공통 효과음 재생
+    // -------------------------
 
     void PlaySFX(AudioClip clip)
     {

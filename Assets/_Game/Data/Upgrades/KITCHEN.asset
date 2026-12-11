@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KitchenUpgradeData
   cellId: KITCHEN
   displayName: "\uC81C\uC870\uC2E4"
-  cost: c80000000401000054010000
+  cost: c8000000
   craftTime:
   - 3
   - 2.5

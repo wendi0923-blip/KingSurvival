@@ -4,26 +4,29 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 닭 (구 사슴). 양계장 구역 안의 랜덤 지점을 천천히 배회한다(도망가지 않음).
-/// 체력이 0이 되면 양계장에 알리고 사라진다. 수치는 HuntingGround가 Init으로 넣는다.
+/// 닭 (구 사슴). 양계장 구역 안의 랜덤 지점을 천천히 배회한다.
+/// 체력이 0이 되면 양계장에 알리고 사라진다.
 /// </summary>
 public class Deer : MonoBehaviour
 {
     static readonly List<Deer> all = new List<Deer>();
     public static IReadOnlyList<Deer> All => all;
 
-    // 사슴 사망 이벤트
+    // 기존 사망 이벤트 호환성 유지
     public static event Action DeerDied;
+
+    // 사망 사운드 허용 여부를 전달하는 이벤트
+    public static event Action<bool> DeerDiedWithSfx;
+
+    // 사망 이벤트 호출 순간의 사운드 허용 여부
+    public static bool CurrentDeathSfxEnabled { get; private set; } = true;
 
     [SerializeField] private float healthBarHeight = 1.4f;
     [SerializeField] private Vector2 healthBarSize = new Vector2(50f, 7f);
 
-    [Header("애니메이션 (없으면 무시)")]
-    [Tooltip("비우면 자식에서 찾는다")]
+    [Header("애니메이션")]
     [SerializeField] private Animator animator;
-    [Tooltip("이동 블렌드 파라미터 (ithappy 닭: Vert 0=대기, 1=이동)")]
     [SerializeField] private string moveParam = "Vert";
-    [Tooltip("걷기/뛰기 파라미터 (ithappy 닭: State 0=걷기, 1=뛰기)")]
     [SerializeField] private string stateParam = "State";
     [SerializeField] private float animDamp = 0.1f;
 
@@ -39,8 +42,19 @@ public class Deer : MonoBehaviour
     private bool moving;
     private float idleTimer;
 
-    void OnEnable() => all.Add(this);
-    void OnDisable() => all.Remove(this);
+    private bool hasMove;
+    private bool hasState;
+
+    void OnEnable()
+    {
+        if (!all.Contains(this))
+            all.Add(this);
+    }
+
+    void OnDisable()
+    {
+        all.Remove(this);
+    }
 
     public void Init(HuntingGround owner, int hp, float speed, Vector2 idleRange)
     {
@@ -48,6 +62,7 @@ public class Deer : MonoBehaviour
         maxHealth = health = hp;
         moveSpeed = speed;
         idleTimeRange = idleRange;
+
         moving = false;
         idleTimer = UnityEngine.Random.Range(idleRange.x, idleRange.y);
 
@@ -57,20 +72,19 @@ public class Deer : MonoBehaviour
         hasMove = HasParam(moveParam);
         hasState = HasParam(stateParam);
 
-        if (hasState)
+        if (animator != null && hasState)
             animator.SetFloat(stateParam, 0f);
     }
 
-    private bool hasMove, hasState;
-
-    bool HasParam(string name)
+    bool HasParam(string paramName)
     {
-        if (animator == null || string.IsNullOrEmpty(name))
+        if (animator == null || string.IsNullOrEmpty(paramName))
             return false;
 
         foreach (AnimatorControllerParameter p in animator.parameters)
         {
-            if (p.name == name && p.type == AnimatorControllerParameterType.Float)
+            if (p.name == paramName &&
+                p.type == AnimatorControllerParameterType.Float)
                 return true;
         }
 
@@ -79,8 +93,18 @@ public class Deer : MonoBehaviour
 
     void LateUpdate()
     {
+        if (animator == null || !animator.isActiveAndEnabled)
+            return;
+
         if (hasMove)
-            animator.SetFloat(moveParam, moving ? 1f : 0f, animDamp, Time.deltaTime);
+        {
+            animator.SetFloat(
+                moveParam,
+                moving ? 1f : 0f,
+                animDamp,
+                Time.deltaTime
+            );
+        }
     }
 
     void Update()
@@ -91,6 +115,7 @@ public class Deer : MonoBehaviour
         if (!moving)
         {
             idleTimer -= Time.deltaTime;
+
             if (idleTimer > 0f)
                 return;
 
@@ -105,9 +130,18 @@ public class Deer : MonoBehaviour
 
         if (to.magnitude <= step)
         {
-            transform.position = new Vector3(destination.x, transform.position.y, destination.z);
+            transform.position = new Vector3(
+                destination.x,
+                transform.position.y,
+                destination.z
+            );
+
             moving = false;
-            idleTimer = UnityEngine.Random.Range(idleTimeRange.x, idleTimeRange.y);
+            idleTimer = UnityEngine.Random.Range(
+                idleTimeRange.x,
+                idleTimeRange.y
+            );
+
             return;
         }
 
@@ -118,10 +152,8 @@ public class Deer : MonoBehaviour
     [Header("맞을 때 손맛")]
     [SerializeField] private Color hitColor = new Color(1f, 0.25f, 0.2f);
     [SerializeField] private float hitFlashTime = 0.15f;
-    [Tooltip("맞으면 뒤로 밀리는 거리 (m)")]
     [SerializeField] private float knockbackDistance = 0.25f;
     [SerializeField] private float knockbackTime = 0.12f;
-    [Tooltip("맞는 순간 몸이 커졌다 돌아오는 정도")]
     [SerializeField] private float hitPunchScale = 0.15f;
 
     private Renderer[] hitRenderers;
@@ -129,13 +161,30 @@ public class Deer : MonoBehaviour
     private Vector3 baseScale;
     private Coroutine hitRoutine;
 
-    /// <summary>attacker 위치에서 맞음: 빨갛게 번쩍 + 살짝 넉백 + 몸 튕김 후 피해.</summary>
+    /// <summary>
+    /// 기본 공격. 플레이어 등 기존 호출부의 사운드를 유지한다.
+    /// </summary>
     public void TakeDamage(int damage, Vector3 attacker)
     {
-        if (!IsAlive) return;
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayChickenHitSFX();
-        if (health - damage > 0) PlayHit(attacker);
-        TakeDamage(damage);
+        TakeDamage(damage, attacker, true);
+    }
+
+    /// <summary>
+    /// 공격 주체가 사운드 재생 여부를 지정한다.
+    /// 알바생은 false로 호출한다.
+    /// </summary>
+    public void TakeDamage(int damage, Vector3 attacker, bool playHitSfx)
+    {
+        if (!IsAlive)
+            return;
+
+        if (playHitSfx && SFXManager.Instance != null)
+            SFXManager.Instance.PlayChickenHitSFX();
+
+        if (health - damage > 0)
+            PlayHit(attacker);
+
+        TakeDamage(damage, playHitSfx);
     }
 
     void PlayHit(Vector3 attacker)
@@ -146,10 +195,17 @@ public class Deer : MonoBehaviour
             hitBlock = new MaterialPropertyBlock();
             baseScale = transform.localScale;
         }
-        if (hitRoutine != null) StopCoroutine(hitRoutine);
+
+        if (hitRoutine != null)
+            StopCoroutine(hitRoutine);
+
         Vector3 dir = transform.position - attacker;
         dir.y = 0f;
-        dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : -transform.forward;
+
+        dir = dir.sqrMagnitude > 0.0001f
+            ? dir.normalized
+            : -transform.forward;
+
         hitRoutine = StartCoroutine(HitRoutine(dir));
     }
 
@@ -158,21 +214,31 @@ public class Deer : MonoBehaviour
         float total = Mathf.Max(hitFlashTime, knockbackTime);
         float t = 0f;
         float pushed = 0f;
+
         while (t < total)
         {
             t += Time.deltaTime;
-            // 넉백: 처음에 빠르게, 끝에 느리게
-            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, knockbackTime));
-            float target = knockbackDistance * (1f - (1f - k) * (1f - k));
+
+            float k = Mathf.Clamp01(
+                t / Mathf.Max(0.01f, knockbackTime)
+            );
+
+            float target = knockbackDistance *
+                (1f - (1f - k) * (1f - k));
+
             transform.position += dir * (target - pushed);
             pushed = target;
-            // 빨갛게 번쩍
-            float f = 1f - Mathf.Clamp01(t / Mathf.Max(0.01f, hitFlashTime));
+
+            float f = 1f - Mathf.Clamp01(
+                t / Mathf.Max(0.01f, hitFlashTime)
+            );
+
             SetTint(Color.Lerp(Color.white, hitColor, f));
-            // 몸 튕김
             transform.localScale = baseScale * (1f + hitPunchScale * f);
+
             yield return null;
         }
+
         SetTint(Color.white, true);
         transform.localScale = baseScale;
         hitRoutine = null;
@@ -180,10 +246,20 @@ public class Deer : MonoBehaviour
 
     void SetTint(Color c, bool clear = false)
     {
+        if (hitRenderers == null)
+            return;
+
         foreach (Renderer r in hitRenderers)
         {
-            if (r == null) continue;
-            if (clear) { r.SetPropertyBlock(null); continue; }
+            if (r == null)
+                continue;
+
+            if (clear)
+            {
+                r.SetPropertyBlock(null);
+                continue;
+            }
+
             r.GetPropertyBlock(hitBlock);
             hitBlock.SetColor("_BaseColor", c);
             hitBlock.SetColor("_Color", c);
@@ -191,7 +267,15 @@ public class Deer : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 기존 호출부 호환용. 기본적으로 사운드를 허용한다.
+    /// </summary>
     public void TakeDamage(int damage)
+    {
+        TakeDamage(damage, true);
+    }
+
+    private void TakeDamage(int damage, bool playDeathSfx)
     {
         if (!IsAlive)
             return;
@@ -202,10 +286,14 @@ public class Deer : MonoBehaviour
             return;
 
         if (ground != null)
-            ground.OnDeerKilled(transform.position);
+            ground.OnDeerKilled(transform.position, playDeathSfx);
 
-        // 사슴 사망 이벤트
+        CurrentDeathSfxEnabled = playDeathSfx;
+
+        DeerDiedWithSfx?.Invoke(playDeathSfx);
         DeerDied?.Invoke();
+
+        CurrentDeathSfxEnabled = true;
 
         Destroy(gameObject);
     }
