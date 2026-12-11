@@ -34,6 +34,21 @@ public class PoliceSpawner : MonoBehaviour
     [Header("스폰 자리 (번갈아 사용)")]
     [SerializeField] private Transform[] spawnPoints;
 
+    [Header("급습 시작 연출")]
+    [Tooltip("급습 시작 후 첫 경찰이 나오기까지 기다리는 시간(초). 그동안 사이렌이 울린다")]
+    [SerializeField] private float startDelay = 2f;
+    [SerializeField] private AudioClip sirenClip;
+    [Range(0f, 1f)]
+    [SerializeField] private float sirenVolume = 0.3f;
+    [Tooltip("첫 경찰이 나온 뒤 사이렌이 줄어들며 꺼지는 시간(초)")]
+    [SerializeField] private float sirenFadeOut = 1.5f;
+    [Tooltip("첫 경찰 직전에 나오는 차 드리프트 소리")]
+    [SerializeField] private AudioClip driftClip;
+    [Range(0f, 1f)]
+    [SerializeField] private float driftVolume = 0.45f;
+    [Tooltip("첫 경찰이 나오기 몇 초 전에 드리프트 소리를 낼지")]
+    [SerializeField] private float driftLead = 0.5f;
+
     [Header("참조 (비우면 씬에서 찾음)")]
     [SerializeField] private SalesShop salesShop;
     [SerializeField] private LordHealth lordHealth;
@@ -80,7 +95,9 @@ public class PoliceSpawner : MonoBehaviour
         if (spawnWindow > 0f && current.count > 1)
             current.spawnInterval = Mathf.Min(current.spawnInterval, spawnWindow / (current.count - 1));
         SpawnedCount = 0;
-        timer = 0f; // 첫 마리는 바로
+        timer = Mathf.Max(0f, startDelay); // 사이렌이 울리는 동안 기다렸다가 첫 마리
+        driftPlayed = false;
+        sirenFading = false;
         IsSpawning = current.count > 0;
 
         if (current.police == null || spawnPoints == null || spawnPoints.Length == 0)
@@ -88,11 +105,54 @@ public class PoliceSpawner : MonoBehaviour
             Debug.LogWarning($"{name}: 경찰 데이터 또는 스폰 자리가 없어 경찰을 만들지 않습니다.", this);
             IsSpawning = false;
         }
+
+        if (IsSpawning) PlaySiren();
     }
 
     public void StopWave()
     {
         IsSpawning = false;
+        StopSiren(true);
+    }
+
+    private AudioSource siren;
+    private AudioSource sfx;
+    private bool driftPlayed;
+    private bool sirenFading;
+    private float sirenFadeTimer;
+
+    AudioSource MakeSource()
+    {
+        AudioSource a = gameObject.AddComponent<AudioSource>();
+        a.playOnAwake = false;
+        a.spatialBlend = 0f;
+        return a;
+    }
+
+    void PlaySiren()
+    {
+        if (sirenClip == null) return;
+        if (siren == null) siren = MakeSource();
+        siren.clip = sirenClip;
+        siren.loop = true;
+        siren.volume = sirenVolume;
+        siren.Play();
+    }
+
+    void StopSiren(bool immediate)
+    {
+        if (siren == null || !siren.isPlaying) return;
+        if (immediate || sirenFadeOut <= 0f) { siren.Stop(); sirenFading = false; return; }
+        sirenFading = true;
+        sirenFadeTimer = 0f;
+    }
+
+    void UpdateSirenFade()
+    {
+        if (!sirenFading || siren == null) return;
+        sirenFadeTimer += Time.deltaTime;
+        siren.volume = Mathf.Lerp(sirenVolume, 0f, sirenFadeTimer / sirenFadeOut);
+        if (sirenFadeTimer >= sirenFadeOut) { siren.Stop(); sirenFading = false; }
     }
 
     /// <summary>만든 경찰을 모두 지운다.</summary>
@@ -105,9 +165,25 @@ public class PoliceSpawner : MonoBehaviour
 
     void Update()
     {
+        UpdateSirenFade();
         if (!IsSpawning) return;
 
         timer -= Time.deltaTime;
+
+        // 첫 경찰 직전: 차 드리프트 소리, 첫 경찰이 나오면 사이렌은 서서히 끔
+        if (SpawnedCount == 0)
+        {
+            if (!driftPlayed && timer <= driftLead)
+            {
+                driftPlayed = true;
+                if (driftClip != null)
+                {
+                    if (sfx == null) sfx = MakeSource();
+                    sfx.PlayOneShot(driftClip, driftVolume);
+                }
+            }
+            if (timer <= 0f) StopSiren(false);
+        }
         while (timer <= 0f && SpawnedCount < current.count)
         {
             Spawn(spawnPoints[SpawnedCount % spawnPoints.Length]);

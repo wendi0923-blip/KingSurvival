@@ -18,6 +18,12 @@ public class SFXManager : MonoBehaviour
 
     [Header("추가 효과음")]
     [SerializeField] private AudioClip chickenGunSFX;
+    [Tooltip("shotgun pump (reload) after each shot")]
+    [SerializeField] private AudioClip gunPumpSFX;
+    [Tooltip("seconds after the shot before the pump sound")]
+    [SerializeField] private float gunPumpDelay = 0.22f;
+    [Range(0f, 1f)]
+    [SerializeField] private float gunPumpVolume = 0.8f;
     [SerializeField] private AudioClip drugPlantGatherSFX;
     [SerializeField] private AudioClip policeDeathSFX;
 
@@ -148,6 +154,13 @@ public class SFXManager : MonoBehaviour
     public void PlayChickenGunSFX()
     {
         PlaySFX(chickenGunSFX);
+        if (gunPumpSFX != null) StartCoroutine(PlayPumpLater());
+    }
+
+    System.Collections.IEnumerator PlayPumpLater()
+    {
+        yield return new WaitForSeconds(gunPumpDelay);
+        if (audioSource != null) audioSource.PlayOneShot(gunPumpSFX, volume * gunPumpVolume);
     }
 
     public void PlayDrugPlantGatherSFX()

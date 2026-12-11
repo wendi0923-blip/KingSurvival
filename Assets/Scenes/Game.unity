@@ -5338,6 +5338,13 @@ MonoBehaviour:
   spawnPoints:
   - {fileID: 1732003051}
   - {fileID: 1408680753}
+  startDelay: 2
+  sirenClip: {fileID: 8300000, guid: 3b294f9b4a6828a41a5a4d06a7f5d1e9, type: 3}
+  sirenVolume: 0.3
+  sirenFadeOut: 1.5
+  driftClip: {fileID: 8300000, guid: 7e2062e943538dd44b495dd7523d144f, type: 3}
+  driftVolume: 0.5
+  driftLead: 0.5
   salesShop: {fileID: 861470586}
   lordHealth: {fileID: 77169582}
 --- !u!114 &246539929
@@ -17989,8 +17996,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SalesShop
   levels:
-  - sellInterval: 1
-    pricePerChicken: 20
+  - sellInterval: 2
+    pricePerChicken: 50
   levelIndex: 0
   sellArea: {fileID: 1484313874}
   sellAreaSize: {x: 3, y: 3}
@@ -25868,7 +25875,10 @@ MonoBehaviour:
   chickenSellSFX: {fileID: 8300000, guid: f6929746b918cfc43aae1a51073855fb, type: 3}
   chickenCraftSFX: {fileID: 8300000, guid: 222b8e2f1ec76d846bd5cef9ba4f74f6, type: 3}
   scarecrowBuildSFX: {fileID: 8300000, guid: 69971282fdff35c42af2580baabbcb1b, type: 3}
-  chickenGunSFX: {fileID: 8300000, guid: fb79f4ee72f3d184ab73f710ea6c1284, type: 3}
+  chickenGunSFX: {fileID: 8300000, guid: f8b9167eb75fe8148964648874fba565, type: 3}
+  gunPumpSFX: {fileID: 0}
+  gunPumpDelay: 0.22
+  gunPumpVolume: 0.8
   drugPlantGatherSFX: {fileID: 8300000, guid: 3db18cecb8610884c8fc884ed7077968, type: 3}
   policeDeathSFX: {fileID: 8300000, guid: 6897bf66559e0614da1da11d358f737b, type: 3}
   chickenHitSFX: {fileID: 8300000, guid: 37b36e2663e2f8b45afa2da3ce574f55, type: 3}
@@ -33977,7 +33987,7 @@ Transform:
   m_GameObject: {fileID: 1732003050}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.1, y: 0, z: 3.71}
+  m_LocalPosition: {x: 28, y: 0, z: 3.71}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
