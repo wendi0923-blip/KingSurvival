@@ -37,6 +37,8 @@ public class PartTimerHireCell : MonoBehaviour
     private int deposited;
     private float timer;
     private bool isHired;
+    private float payingUntil;
+    private bool paySoundOn;
 
     public int Remaining => Mathf.Max(0, hireCost - deposited);
 
@@ -69,6 +71,8 @@ public class PartTimerHireCell : MonoBehaviour
 
     void Update()
     {
+        UpdatePaySound();
+
         if (isHired || partTimer == null)
             return;
 
@@ -121,6 +125,7 @@ public class PartTimerHireCell : MonoBehaviour
             }
 
             deposited += amount;
+            payingUntil = Time.time + depositInterval * 2.5f;
 
             if (Remaining <= 0)
             {
@@ -128,6 +133,20 @@ public class PartTimerHireCell : MonoBehaviour
                 break;
             }
         }
+    }
+
+    // 골드를 넣는 동안 업그레이드 칸과 같은 지불 소리를 낸다.
+    void UpdatePaySound()
+    {
+        bool on = !isHired && Time.time < payingUntil;
+
+        if (on == paySoundOn)
+            return;
+
+        paySoundOn = on;
+
+        if (SFXManager.Instance != null)
+            SFXManager.Instance.SetUpgradePaying(on);
     }
 
     bool Contains(Vector3 world)
@@ -166,6 +185,10 @@ public class PartTimerHireCell : MonoBehaviour
 
         isHired = true;
 
+        // 업그레이드 완료와 같은 소리
+        if (SFXManager.Instance != null)
+            SFXManager.Instance.PlayScarecrowBuildSFX();
+
         // 치킨 팝 이펙트 재사용
         if (playHireEffect)
             KitchenUpgradePopEffect.Play(partTimer.transform.position);
@@ -199,6 +222,10 @@ public class PartTimerHireCell : MonoBehaviour
 
     void OnDisable()
     {
+        if (paySoundOn && SFXManager.Instance != null)
+            SFXManager.Instance.SetUpgradePaying(false);
+        paySoundOn = false;
+
         DebugWorldGui.Hide(this);
     }
 
