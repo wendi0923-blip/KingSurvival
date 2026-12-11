@@ -1,10 +1,12 @@
 
 using UnityEngine;
+using TMPro;
 
 /// <summary>
 /// 알바생 전용 고용 발판.
 /// 영주가 발판 범위에 들어오면 골드를 일정량씩 투입한다.
 /// 비용을 모두 지불하면 미리 배치된 알바생을 활성화하고 고용 발판을 비활성화한다.
+/// UpgradeCell과 동일한 월드 UI 및 결제 효과음을 사용한다.
 /// </summary>
 public class PartTimerHireCell : MonoBehaviour
 {
@@ -32,13 +34,21 @@ public class PartTimerHireCell : MonoBehaviour
     [SerializeField] private bool playHireEffect = true;
 
     [Header("표시")]
-    [SerializeField] private float labelHeight = 1.5f;
+    [SerializeField] private TMP_FontAsset labelFont;
+    [SerializeField] private int labelFontSize = 16;
+    [SerializeField] private float labelHeight = 1.2f;
+    [SerializeField] private float labelShowRadius = 4.5f;
+
+    [SerializeField] private Vector2 barSize = new Vector2(90f, 10f);
+    [SerializeField] private Color barColor = new Color(0.95f, 0.8f, 0.2f);
 
     private int deposited;
     private float timer;
     private bool isHired;
-    private float payingUntil;
+
+    // 결제 효과음
     private bool paySoundOn;
+    private float payingUntil;
 
     public int Remaining => Mathf.Max(0, hireCost - deposited);
 
@@ -125,6 +135,8 @@ public class PartTimerHireCell : MonoBehaviour
             }
 
             deposited += amount;
+
+            // 실제 골드가 투입된 경우 결제 효과음 유지
             payingUntil = Time.time + depositInterval * 2.5f;
 
             if (Remaining <= 0)
@@ -185,6 +197,10 @@ public class PartTimerHireCell : MonoBehaviour
 
         isHired = true;
 
+        // 결제 효과음 정리
+        payingUntil = 0f;
+        UpdatePaySound();
+
         // 업그레이드 완료와 같은 소리
         if (SFXManager.Instance != null)
             SFXManager.Instance.PlayScarecrowBuildSFX();
@@ -202,29 +218,65 @@ public class PartTimerHireCell : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    // -------------------------
+    // 월드 UI
+    // -------------------------
+
     void OnGUI()
     {
         if (isHired || Remaining <= 0)
-            return;
-
-        if (!DebugWorldGui.IsNear(this, 7f))
         {
             DebugWorldGui.Hide(this);
             return;
         }
 
-        DebugWorldGui.Label(
+        if (!DebugWorldGui.IsNear(this, labelShowRadius))
+        {
+            DebugWorldGui.Hide(this);
+            return;
+        }
+
+        Vector3 world =
+            transform.position + Vector3.up * labelHeight;
+
+        string text =
+            $"알바생 고용\n골드 {Remaining}";
+
+        float bottom = DebugWorldGui.Label(
             this,
-            transform.position + Vector3.up * labelHeight,
-            $"알바생 고용\n{deposited} / {hireCost} G"
+            world,
+            text,
+            labelFont,
+            labelFontSize
+        );
+
+        if (bottom < 0f ||
+            !DebugWorldGui.WorldToGui(world, out Vector2 p))
+            return;
+
+        DebugWorldGui.Bar(
+            new Vector2(
+                p.x,
+                bottom + barSize.y * 0.5f + 2f
+            ),
+            barSize,
+            Progress,
+            barColor
         );
     }
 
+    // -------------------------
+    // 정리
+    // -------------------------
+
     void OnDisable()
     {
+        // 발판이 비활성화될 때 결제 효과음 정리
         if (paySoundOn && SFXManager.Instance != null)
             SFXManager.Instance.SetUpgradePaying(false);
+
         paySoundOn = false;
+        payingUntil = 0f;
 
         DebugWorldGui.Hide(this);
     }
@@ -233,6 +285,10 @@ public class PartTimerHireCell : MonoBehaviour
     {
         DebugWorldGui.Remove(this);
     }
+
+    // -------------------------
+    // 기즈모
+    // -------------------------
 
     void OnDrawGizmosSelected()
     {
@@ -252,5 +308,12 @@ public class PartTimerHireCell : MonoBehaviour
         depositInterval = Mathf.Max(0.01f, depositInterval);
         areaSize.x = Mathf.Max(0.1f, areaSize.x);
         areaSize.y = Mathf.Max(0.1f, areaSize.y);
+
+        labelFontSize = Mathf.Max(1, labelFontSize);
+        labelHeight = Mathf.Max(0f, labelHeight);
+        labelShowRadius = Mathf.Max(0f, labelShowRadius);
+
+        barSize.x = Mathf.Max(1f, barSize.x);
+        barSize.y = Mathf.Max(1f, barSize.y);
     }
 }

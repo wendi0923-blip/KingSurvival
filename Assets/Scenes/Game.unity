@@ -4582,7 +4582,7 @@ MonoBehaviour:
   fadeOutDuration: 0.85
   innerRadius: 0.72
   textureSize: 512
-  shopWarningImage: {fileID: 0}
+  shopWarningImage: {fileID: 1252626761}
   shopWarningDuration: 2
   warningBaseScale: 0.5
   warningMaxScale: 1.08
@@ -25875,7 +25875,7 @@ MonoBehaviour:
   chickenSellSFX: {fileID: 8300000, guid: f6929746b918cfc43aae1a51073855fb, type: 3}
   chickenCraftSFX: {fileID: 8300000, guid: 222b8e2f1ec76d846bd5cef9ba4f74f6, type: 3}
   scarecrowBuildSFX: {fileID: 8300000, guid: 69971282fdff35c42af2580baabbcb1b, type: 3}
-  chickenGunSFX: {fileID: 8300000, guid: f8b9167eb75fe8148964648874fba565, type: 3}
+  chickenGunSFX: {fileID: 8300000, guid: c44f09495d569ec43bfcc892856235cc, type: 3}
   gunPumpSFX: {fileID: 0}
   gunPumpDelay: 0.22
   gunPumpVolume: 0.8
@@ -25883,7 +25883,7 @@ MonoBehaviour:
   policeDeathSFX: {fileID: 8300000, guid: 6897bf66559e0614da1da11d358f737b, type: 3}
   chickenHitSFX: {fileID: 8300000, guid: 37b36e2663e2f8b45afa2da3ce574f55, type: 3}
   upgradePaySFX: {fileID: 8300000, guid: af93fad52d0dec2489a37c46dedc5735, type: 3}
-  upgradePayVolume: 1
+  upgradePayVolume: 0.5
   upgradePayFadeOut: 0.2
   volume: 0.8
   audioSource: {fileID: 0}

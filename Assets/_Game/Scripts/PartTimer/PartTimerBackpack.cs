@@ -37,6 +37,21 @@ public class PartTimerBackpack : MonoBehaviour
     [Header("표시")]
     [SerializeField] private float maxLabelHeight = 2.6f;
 
+    [Header("알바생 속마음")]
+    [SerializeField] private float messageChangeInterval = 3f;
+
+    private readonly string[] maxMessages =
+    {
+        "하.. 월급도 안 주면서 일만 많네",
+        "여기서 정말 알바해도 되는거야?",
+        "이 알바 불법아닌가..",
+        "이번 달까지만 하고 그만둬야지"
+    };
+
+    private int currentMessageIndex = -1;
+    private float nextMessageChangeTime;
+    private bool hasMessage;
+
     public event Action<int> Changed;
 
     private readonly List<GameObject> stacks = new List<GameObject>();
@@ -166,21 +181,48 @@ public class PartTimerBackpack : MonoBehaviour
             Destroy(item);
     }
 
+    // -------------------------
+    // 알바생 속마음 표시
+    // -------------------------
+
     void OnGUI()
     {
         if (!IsFull)
         {
+            hasMessage = false;
+            currentMessageIndex = -1;
             DebugWorldGui.Hide(this);
             return;
+        }
+
+        // 처음 가득 찼거나 3초가 지난 경우 문구 변경
+        if (!hasMessage || Time.time >= nextMessageChangeTime)
+        {
+            ChangeRandomMessage();
         }
 
         DebugWorldGui.Label(
             this,
             transform.position + Vector3.up * maxLabelHeight,
-            $"{resourceType.DisplayName()} MAX",
+            maxMessages[currentMessageIndex],
             null,
             18
         );
+    }
+
+    void ChangeRandomMessage()
+    {
+        int newIndex = UnityEngine.Random.Range(0, maxMessages.Length);
+
+        // 직전 문구와 중복되지 않도록 처리
+        if (maxMessages.Length > 1 && newIndex == currentMessageIndex)
+        {
+            newIndex = (newIndex + 1) % maxMessages.Length;
+        }
+
+        currentMessageIndex = newIndex;
+        nextMessageChangeTime = Time.time + messageChangeInterval;
+        hasMessage = true;
     }
 
     void OnDisable()
@@ -198,5 +240,6 @@ public class PartTimerBackpack : MonoBehaviour
         maxCapacity = Mathf.Max(0, maxCapacity);
         itemGap = Mathf.Max(0f, itemGap);
         itemHeight = Mathf.Max(0f, itemHeight);
+        messageChangeInterval = Mathf.Max(0.1f, messageChangeInterval);
     }
 }
