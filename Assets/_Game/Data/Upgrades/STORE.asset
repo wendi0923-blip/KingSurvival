@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoreUpgradeData
   cellId: STORE
   displayName: "\uCC3D\uACE0"
-  cost: 96000000dc0000002c010000
+  cost: 96000000
   storageCap: 6400000096000000dc0000002c010000
