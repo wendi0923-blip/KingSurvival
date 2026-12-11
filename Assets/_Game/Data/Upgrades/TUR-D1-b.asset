@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: TUR-D1-b
   m_EditorClassIdentifier: Assembly-CSharp::TurretSlotUpgradeData
   cellId: TUR-D1-b
-  displayName: "\uD3EC\uD0D1 (\uD310\uB9E4\uC810 \uB3D9\uCABD)"
+  displayName: "\uD3EC\uD0D1 (\uD310\uB9E4\uC810 \uB0A8\uCABD)"
   cost: 640000006400000096000000
-  unlockAfterRaid: 1
+  unlockAfterRaid: 0
   stats: {fileID: 11400000, guid: efb716e8c8523dd4dac493b2a348c1c5, type: 2}
   facility: {fileID: 11400000, guid: 57470c0d43156594bae1e27f698ca9a1, type: 2}
