@@ -5847,7 +5847,7 @@ Transform:
   m_GameObject: {fileID: 291967621}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.52, y: 0, z: -6.42}
+  m_LocalPosition: {x: -11.08, y: 0, z: -6.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8498,6 +8498,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 337934814}
+  - {fileID: 801776479}
   - {fileID: 1111911703}
   - {fileID: 1012139487}
   - {fileID: 1350485711}
@@ -10267,7 +10268,7 @@ Transform:
   m_GameObject: {fileID: 495189194}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 7.03}
+  m_LocalPosition: {x: -2.2, y: 0, z: 3.09}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16397,6 +16398,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6a0cd0379e2c64c45843b7bd7d0e00ad, type: 3}
+--- !u!1 &801776478
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 801776479}
+  m_Layer: 0
+  m_Name: ChickenPartTimer_SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &801776479
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801776478}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -13.1, y: 0, z: -23.13}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 411456719}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &804253039
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19203,6 +19235,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4666716171102802, guid: 888f6b30a76fe1a41a9a379e73ec8f93, type: 3}
   m_PrefabInstance: {fileID: 930386934}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &935251599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 935251600}
+  - component: {fileID: 935251601}
+  m_Layer: 0
+  m_Name: ChickenWorkArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &935251600
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935251599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2621, y: -304, z: -194}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1599990518}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &935251601
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935251599}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 485.44647, y: 74.933426, z: 568.9858}
+  m_Center: {x: 80.18699, y: -36.966713, z: 283.99313}
 --- !u!1 &936037655
 GameObject:
   m_ObjectHideFlags: 0
@@ -20519,7 +20604,7 @@ Transform:
   m_GameObject: {fileID: 996999426}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.69, y: 0, z: 0.71}
+  m_LocalPosition: {x: -6.09, y: 0, z: 0.94}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22013,6 +22098,11 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!4 &1061227987 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3668312847600134468, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+  m_PrefabInstance: {fileID: 1311185076}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1063008633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24712,6 +24802,8 @@ Transform:
   - {fileID: 996999427}
   - {fileID: 495189195}
   - {fileID: 1796713381}
+  - {fileID: 1303017104}
+  - {fileID: 1235898473}
   m_Father: {fileID: 1177394472}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1208352679
@@ -25045,6 +25137,42 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4470112154436940, guid: 89d45cc3f8c15c447ba542f5cfd3461f, type: 3}
   m_PrefabInstance: {fileID: 1228577192}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1235898472
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1235898473}
+  m_Layer: 0
+  m_Name: Chicken_Waypoint_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1235898473
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1235898472}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.4, y: 0, z: 12.39}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1207681415}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1243259104 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3668312847600134468, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+  m_PrefabInstance: {fileID: 1350485710}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1244236096
 PrefabInstance:
@@ -26111,6 +26239,37 @@ Transform:
   - {fileID: 838604563}
   m_Father: {fileID: 939904990}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1303017103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1303017104}
+  m_Layer: 0
+  m_Name: Chicken_Waypoint_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1303017104
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303017103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.7, y: 0, z: 10.93}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1207681415}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1306591835
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26428,16 +26587,28 @@ PrefabInstance:
       value: ChickenPartTimer
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.01
+      value: -12.8
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.05
+      value: 0.06
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.23752347
+      value: 0.24427
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalRotation.w
@@ -26480,9 +26651,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1019791486663424, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1311185080}
-    - targetCorrespondingSourceObject: {fileID: 1019791486663424, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1311185079}
   m_SourcePrefab: {fileID: 100100000, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
 --- !u!4 &1311185077 stripped
 Transform:
@@ -26494,24 +26662,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 1019791486663424, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
   m_PrefabInstance: {fileID: 1311185076}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1311185079
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1311185078}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca7ec39c9575a4745ad93b964acc1de5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PartTimerPath
-  workArea: {fileID: 0}
-  warehousePoint: {fileID: 0}
-  warehouseRoutePoints: []
-  movementY: 0
-  showGizmos: 1
-  areaColor: {r: 0.2, g: 1, b: 0.3, a: 0.2}
 --- !u!114 &1311185080
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26525,19 +26675,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PartTimer
   isHired: 0
-  spawnPoint: {fileID: 0}
+  spawnPoint: {fileID: 801776479}
   path: {fileID: 0}
-  moveSpeed: 3
+  moveSpeed: 2
   arriveDistance: 0.15
   turnSpeed: 720
   gatherRadius: 1.5
   gatherInterval: 0.5
+  huntRange: 1.2
+  attackInterval: 1
+  attackDamage: 1
   depositInterval: 0.1
   animator: {fileID: 1311185083}
-  speedParameter: Speed
-  animSpeedParameter: AnimSpeed
-  useCarryAnimation: 0
-  carryParameter: Carry
+  moveParameter: Speed
+  stateParameter: State
   animDamp: 0.1
 --- !u!114 &1311185081
 MonoBehaviour:
@@ -26553,7 +26704,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PartTimerBackpack
   resourceType: 1
   maxCapacity: 5
-  stackAnchor: {fileID: 0}
+  stackAnchor: {fileID: 1061227987}
   itemPrefab: {fileID: 1816036456834180550, guid: 375e1b9278ffeda499a985fc80d1ede1, type: 3}
   itemMaterial: {fileID: 0}
   itemSize: {x: 0.35, y: 0.12, z: 0.35}
@@ -26572,9 +26723,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca7ec39c9575a4745ad93b964acc1de5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PartTimerPath
-  workArea: {fileID: 0}
-  warehousePoint: {fileID: 0}
-  warehouseRoutePoints: []
+  workArea: {fileID: 935251601}
+  warehousePoint: {fileID: 2055018208}
+  warehouseRoutePoints:
+  - {fileID: 291967622}
+  - {fileID: 996999427}
+  - {fileID: 495189195}
+  - {fileID: 1796713381}
+  - {fileID: 1303017104}
+  - {fileID: 1235898473}
   movementY: 0
   showGizmos: 1
   areaColor: {r: 0.2, g: 1, b: 0.3, a: 0.2}
@@ -27745,16 +27902,28 @@ PrefabInstance:
       value: PlantPartTimer
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3743846
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.x
       value: -10.1
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.05
+      value: 0.06
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.23752347
+      value: 0.24427
       objectReference: {fileID: 0}
     - target: {fileID: 4199973734178518, guid: 827a26e9b261b7847ac6cc3df54f2677, type: 3}
       propertyPath: m_LocalRotation.w
@@ -27851,12 +28020,13 @@ MonoBehaviour:
   turnSpeed: 720
   gatherRadius: 1.5
   gatherInterval: 0.5
+  huntRange: 1.2
+  attackInterval: 1
+  attackDamage: 1
   depositInterval: 0.1
   animator: {fileID: 1350485716}
-  speedParameter: Speed
-  animSpeedParameter: AnimSpeed
-  useCarryAnimation: 0
-  carryParameter: Carry
+  moveParameter: Speed
+  stateParameter: State
   animDamp: 0.1
 --- !u!114 &1350485715
 MonoBehaviour:
@@ -27872,7 +28042,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PartTimerBackpack
   resourceType: 0
   maxCapacity: 6
-  stackAnchor: {fileID: 0}
+  stackAnchor: {fileID: 1243259104}
   itemPrefab: {fileID: 237162940364361471, guid: cfb6379a6e5c24f46b52c30d123ca25d, type: 3}
   itemMaterial: {fileID: 0}
   itemSize: {x: 0.35, y: 0.12, z: 0.35}
@@ -32136,6 +32306,7 @@ Transform:
   - {fileID: 41440758}
   - {fileID: 1912171467}
   - {fileID: 350904856}
+  - {fileID: 935251600}
   m_Father: {fileID: 1871107104}
   m_LocalEulerAnglesHint: {x: 0, y: 79.076, z: 0}
 --- !u!1 &1613346460
@@ -35547,7 +35718,7 @@ Transform:
   m_GameObject: {fileID: 1796713380}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.06, y: 0, z: 12.48}
+  m_LocalPosition: {x: -0.22, y: 0, z: 6.81}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

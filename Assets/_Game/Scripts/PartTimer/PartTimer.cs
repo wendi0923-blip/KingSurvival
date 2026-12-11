@@ -1,12 +1,7 @@
 
 using UnityEngine;
 
-/// <summary>
-/// 알바생 자동 작업 시스템.
-/// 담당 BoxCollider 안을 랜덤하게 돌아다니며 자원을 자동 수확한다.
-/// 등짐이 가득 차면 지정된 경로를 따라 공용 창고로 이동한다.
-/// 납품을 완료하면 경로를 역순으로 돌아와 다시 작업한다.
-/// </summary>
+[RequireComponent(typeof(PartTimerBackpack))]
 public class PartTimer : MonoBehaviour
 {
     private enum WorkState
@@ -19,8 +14,6 @@ public class PartTimer : MonoBehaviour
 
     [Header("고용")]
     [SerializeField] private bool isHired;
-
-    [Tooltip("고용 시 알바생이 처음 생성될 위치와 방향")]
     [SerializeField] private Transform spawnPoint;
 
     [Header("담당 작업 경로")]
@@ -35,18 +28,18 @@ public class PartTimer : MonoBehaviour
     [SerializeField] private float gatherRadius = 1.5f;
     [SerializeField] private float gatherInterval = 0.5f;
 
+    [Header("닭 사냥")]
+    [SerializeField] private float huntRange = 1.2f;
+    [SerializeField] private float attackInterval = 1f;
+    [SerializeField] private int attackDamage = 1;
+
     [Header("창고 납품")]
     [SerializeField] private float depositInterval = 0.1f;
 
     [Header("애니메이션")]
     [SerializeField] private Animator animator;
-    [SerializeField] private string speedParameter = "Speed";
-    [SerializeField] private string animSpeedParameter = "AnimSpeed";
-
-    [Tooltip("Carry 애니메이션을 사용할지 여부. 기본은 끔")]
-    [SerializeField] private bool useCarryAnimation = false;
-
-    [SerializeField] private string carryParameter = "Carry";
+    [SerializeField] private string moveParameter = "Speed";
+    [SerializeField] private string stateParameter = "State";
     [SerializeField] private float animDamp = 0.1f;
 
     private PartTimerBackpack backpack;
@@ -57,13 +50,16 @@ public class PartTimer : MonoBehaviour
 
     private float gatherTimer;
     private float depositTimer;
+    private float attackTimer;
 
-    // 창고 경로 인덱스
     private int warehouseRouteIndex;
 
-    private int speedHash;
-    private int animSpeedHash;
-    private int carryHash;
+    private Deer currentHen;
+
+    private int moveHash;
+    private int stateHash;
+    private bool hasMoveParameter;
+    private bool hasStateParameter;
 
     public bool IsHired => isHired;
     public PartTimerPath Path => path;
@@ -78,34 +74,31 @@ public class PartTimer : MonoBehaviour
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
 
-        speedHash = Animator.StringToHash(speedParameter);
-        animSpeedHash = Animator.StringToHash(animSpeedParameter);
-        carryHash = Animator.StringToHash(carryParameter);
+        moveHash = Animator.StringToHash(moveParameter);
+        stateHash = Animator.StringToHash(stateParameter);
+
+        FindAnimatorParameters();
     }
 
     void Start()
     {
-        if (!isHired)
-            return;
-
-        MoveToSpawnPoint();
-        BeginWorking();
+        if (isHired)
+        {
+            MoveToSpawnPoint();
+            BeginWorking();
+        }
     }
 
     void Update()
     {
-        if (!isHired)
-            return;
-
-        if (backpack == null || path == null)
+        if (!isHired || backpack == null || path == null)
             return;
 
         GameStateManager gsm = GameStateManager.Instance;
 
-        // 영업 시간에만 작업한다.
         if (gsm != null && gsm.CurrentState != GameState.Day)
         {
-            UpdateAnimation(0f);
+            UpdateAnimation(false);
             return;
         }
 
@@ -127,13 +120,12 @@ public class PartTimer : MonoBehaviour
                 UpdateReturningToWorkArea();
                 break;
         }
-
-        UpdateCarryAnimation();
     }
 
-    /// <summary>
-    /// 고용 발판에서 호출한다.
-    /// </summary>
+    // =========================================
+    // 고용
+    // =========================================
+
     public void Hire()
     {
         if (isHired)
@@ -141,10 +133,7 @@ public class PartTimer : MonoBehaviour
 
         if (path == null || !path.IsValid())
         {
-            Debug.LogError(
-                $"{name}: PartTimerPath의 Work Area와 Warehouse Point를 확인해주세요.",
-                this
-            );
+            Debug.LogError($"{name}: PartTimerPath 설정을 확인해주세요.", this);
             return;
         }
 
@@ -157,18 +146,14 @@ public class PartTimer : MonoBehaviour
             return;
         }
 
-        // 지정된 스폰 위치로 이동
         MoveToSpawnPoint();
 
         isHired = true;
         BeginWorking();
 
-        Debug.Log($"{name} 작업 시작!", this);
+        Debug.Log($"{name}: 알바생 고용 완료!", this);
     }
 
-    /// <summary>
-    /// 지정한 스폰 위치와 방향으로 알바생을 이동시킨다.
-    /// </summary>
     void MoveToSpawnPoint()
     {
         if (spawnPoint == null)
@@ -180,18 +165,21 @@ public class PartTimer : MonoBehaviour
         );
     }
 
-    /// <summary>
-    /// 작업 구역으로 돌아가 랜덤 목적지를 정한다.
-    /// </summary>
     void BeginWorking()
     {
         state = WorkState.Working;
         hasDestination = false;
+
         gatherTimer = 0f;
-        depositTimer = 0f;
+        attackTimer = 0f;
+        currentHen = null;
 
         SelectRandomDestination();
     }
+
+    // =========================================
+    // 작업
+    // =========================================
 
     void UpdateWorking()
     {
@@ -201,70 +189,259 @@ public class PartTimer : MonoBehaviour
             return;
         }
 
+        if (backpack.Resource == ResourceType.ChickenMeat)
+        {
+            UpdateChickenHunting();
+        }
+        else
+        {
+            UpdatePlantGathering();
+        }
+    }
+
+    // =========================================
+    // 식물 수확
+    // =========================================
+
+    void UpdatePlantGathering()
+    {
         if (!hasDestination)
             SelectRandomDestination();
 
-        MoveTo(destination);
-
-        // 목적지에 도착하면 다음 랜덤 위치를 정한다.
-        if (IsArrived(destination))
+        if (hasDestination)
         {
-            SelectRandomDestination();
+            MoveTo(destination);
+
+            if (IsArrived(destination))
+            {
+                hasDestination = false;
+                SelectRandomDestination();
+            }
         }
 
-        // 이동 중에도 주변 수확물을 자동으로 수집한다.
         gatherTimer += Time.deltaTime;
 
         if (gatherTimer >= gatherInterval)
         {
             gatherTimer = 0f;
-            TryGatherNearby();
+            TryGatherNode();
         }
     }
 
-    /// <summary>
-    /// 작업 구역 안에서 새로운 랜덤 목적지를 선택한다.
-    /// </summary>
-    void SelectRandomDestination()
+    // =========================================
+    // 닭 사냥
+    // =========================================
+
+    void UpdateChickenHunting()
     {
-        if (path == null || !path.IsValid())
+        if (currentHen != null && !currentHen.IsAlive)
+            currentHen = null;
+
+        if (currentHen == null)
+        {
+            currentHen = FindNearestHen();
+
+            if (currentHen == null)
+            {
+                UpdateChickenMeatGathering();
+                return;
+            }
+        }
+
+        Vector3 targetPosition = currentHen.transform.position;
+
+        Vector3 direction = targetPosition - transform.position;
+        direction.y = 0f;
+
+        float distance = direction.magnitude;
+
+        // 닭에게 접근할 때는 걷기
+        if (distance > huntRange)
+        {
+            MoveTo(targetPosition);
+            return;
+        }
+
+        // 닭을 바라본다.
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation =
+                Quaternion.LookRotation(direction.normalized);
+
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRotation,
+                turnSpeed * Time.deltaTime
+            );
+        }
+
+        // 공격 중에는 걷기 모션 정지
+        UpdateAnimation(false);
+
+        attackTimer += Time.deltaTime;
+
+        if (attackTimer < attackInterval)
             return;
 
-        destination = path.GetRandomPoint(transform.position.y);
-        hasDestination = true;
+        attackTimer = 0f;
+
+        Debug.Log($"{name}: 닭 공격! 대상 = {currentHen.name}", this);
+
+        // 알바생 공격은 닭 피격 사운드를 재생하지 않는다.
+        currentHen.TakeDamage(
+            attackDamage,
+            transform.position,
+            false
+        );
+
+        if (currentHen == null || !currentHen.IsAlive)
+        {
+            currentHen = null;
+            gatherTimer = 0f;
+        }
     }
 
-    /// <summary>
-    /// 주변의 담당 자원을 찾아 하나 수확한다.
-    /// 수확 중에도 별도의 수확 애니메이션은 재생하지 않는다.
-    /// </summary>
-    void TryGatherNearby()
+    Deer FindNearestHen()
     {
-        if (backpack == null || backpack.IsFull)
+        Deer nearest = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (Deer hen in Deer.All)
+        {
+            if (hen == null || !hen.IsAlive)
+                continue;
+
+            if (!hen.gameObject.activeInHierarchy)
+                continue;
+
+            if (!path.Contains(hen.transform.position))
+                continue;
+
+            float distance = Vector3.Distance(
+                transform.position,
+                hen.transform.position
+            );
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = hen;
+            }
+        }
+
+        return nearest;
+    }
+
+    // =========================================
+    // 닭고기 수집
+    // =========================================
+
+    void UpdateChickenMeatGathering()
+    {
+        if (backpack.IsFull)
+        {
+            StartMovingToWarehouse();
             return;
+        }
+
+        // 담당 구역 안에서 가장 가까운 닭고기를 찾는다.
+        HarvestNode target = FindNearestChickenMeat();
+
+        // 닭고기가 없다면 기존처럼 작업 구역을 돌아다닌다.
+        if (target == null)
+        {
+            if (!hasDestination)
+                SelectRandomDestination();
+
+            if (hasDestination)
+            {
+                MoveTo(destination);
+
+                if (IsArrived(destination))
+                {
+                    hasDestination = false;
+                    SelectRandomDestination();
+                }
+            }
+
+            gatherTimer = 0f;
+            return;
+        }
+
+        // 닭고기가 발견되면 기존 랜덤 목적지를 취소한다.
+        hasDestination = false;
+
+        Vector3 targetPosition = target.transform.position;
+
+        Vector3 direction = targetPosition - transform.position;
+        direction.y = 0f;
+
+        float distance = direction.magnitude;
+
+        // 닭고기까지 이동한다.
+        if (distance > gatherRadius)
+        {
+            MoveTo(targetPosition);
+            gatherTimer = 0f;
+            return;
+        }
+
+        // 닭고기 근처에 도착하면 정지한다.
+        UpdateAnimation(false);
+
+        gatherTimer += Time.deltaTime;
+
+        if (gatherTimer < gatherInterval)
+            return;
+
+        gatherTimer = 0f;
+
+        // 닭고기 수집
+        if (target == null || !target.IsAvailable)
+            return;
+
+        if (!target.TryHarvest())
+            return;
+
+        backpack.TryAdd(ResourceType.ChickenMeat);
+
+        Debug.Log($"{name}: 닭고기 수집 완료!", this);
+
+        // 가방이 가득 찼으면 창고로 이동한다.
+        if (backpack.IsFull)
+        {
+            StartMovingToWarehouse();
+        }
+    }
+
+    // 담당 구역 안에서 가장 가까운 닭고기를 찾는다.
+    // gatherRadius 제한 없이 전체 작업 구역을 검색한다.
+    HarvestNode FindNearestChickenMeat()
+    {
+        HarvestNode nearest = null;
+        float nearestDistance = float.MaxValue;
 
         HarvestNode[] nodes =
             FindObjectsByType<HarvestNode>(FindObjectsSortMode.None);
-
-        HarvestNode nearest = null;
-        float nearestDistance = gatherRadius;
 
         foreach (HarvestNode node in nodes)
         {
             if (node == null || !node.IsAvailable)
                 continue;
 
-            if (node.Resource != backpack.Resource)
+            if (node.Resource != ResourceType.ChickenMeat)
                 continue;
 
-            // 담당 작업 구역 밖의 자원은 수확하지 않는다.
+            // 담당 작업 구역 밖의 닭고기는 제외한다.
             if (!path.Contains(node.transform.position))
                 continue;
 
-            float distance = Vector3.Distance(
-                transform.position,
-                node.transform.position
-            );
+            Vector3 difference =
+                node.transform.position - transform.position;
+
+            difference.y = 0f;
+
+            float distance = difference.sqrMagnitude;
 
             if (distance < nearestDistance)
             {
@@ -273,58 +450,111 @@ public class PartTimer : MonoBehaviour
             }
         }
 
-        if (nearest == null)
-            return;
-
-        if (nearest.TryHarvest())
-        {
-            backpack.TryAdd(nearest.Resource);
-
-            if (backpack.IsFull)
-                StartMovingToWarehouse();
-        }
+        return nearest;
     }
 
-    /// <summary>
-    /// 창고 이동을 시작한다.
-    /// </summary>
+    // =========================================
+    // HarvestNode 수집
+    // =========================================
+
+    void TryGatherNode()
+    {
+        if (backpack.IsFull)
+            return;
+
+        HarvestNode target = FindNearestNode(backpack.Resource);
+
+        if (target == null)
+            return;
+
+        if (!target.TryHarvest())
+            return;
+
+        backpack.TryAdd(backpack.Resource);
+
+        if (backpack.IsFull)
+            StartMovingToWarehouse();
+    }
+
+    HarvestNode FindNearestNode(ResourceType resource)
+    {
+        HarvestNode nearest = null;
+        float nearestDistance = gatherRadius * gatherRadius;
+
+        HarvestNode[] nodes =
+            FindObjectsByType<HarvestNode>(FindObjectsSortMode.None);
+
+        foreach (HarvestNode node in nodes)
+        {
+            if (node == null || !node.IsAvailable)
+                continue;
+
+            if (node.Resource != resource)
+                continue;
+
+            if (!path.Contains(node.transform.position))
+                continue;
+
+            Vector3 difference =
+                node.transform.position - transform.position;
+
+            difference.y = 0f;
+
+            float distance = difference.sqrMagnitude;
+
+            if (distance <= nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = node;
+            }
+        }
+
+        return nearest;
+    }
+
+    // =========================================
+    // 랜덤 작업 위치
+    // =========================================
+
+    void SelectRandomDestination()
+    {
+        if (path == null)
+            return;
+
+        destination = path.GetRandomPoint(transform.position.y);
+        hasDestination = true;
+    }
+
+    // =========================================
+    // 창고 이동
+    // =========================================
+
     void StartMovingToWarehouse()
     {
         state = WorkState.MovingToWarehouse;
+
         hasDestination = false;
+        currentHen = null;
 
         warehouseRouteIndex = 0;
+
         MoveToNextWarehousePoint();
     }
 
-    /// <summary>
-    /// 다음 창고 경유 지점을 설정한다.
-    /// 경유 지점이 없으면 창고로 바로 이동한다.
-    /// </summary>
     void MoveToNextWarehousePoint()
     {
-        Transform point = path.GetWarehouseRoutePoint(warehouseRouteIndex);
+        Transform point =
+            path.GetWarehouseRoutePoint(warehouseRouteIndex);
 
-        if (point != null)
-        {
-            destination = point.position;
-        }
-        else
-        {
-            destination = path.WarehousePoint.position;
-        }
+        destination = point != null
+            ? point.position
+            : path.WarehousePoint.position;
 
         hasDestination = true;
     }
 
-    /// <summary>
-    /// 지정된 경유 지점을 순서대로 통과해 창고로 이동한다.
-    /// </summary>
     void UpdateMovingToWarehouse()
     {
-        if (path.WarehousePoint == null)
-            return;
-
         if (!hasDestination)
             MoveToNextWarehousePoint();
 
@@ -333,12 +563,10 @@ public class PartTimer : MonoBehaviour
         if (!IsArrived(destination))
             return;
 
-        // 아직 남은 경유 지점이 있다면 다음 지점으로 이동
         if (warehouseRouteIndex < path.WarehouseRouteCount)
         {
             warehouseRouteIndex++;
 
-            // 마지막 경유 지점을 지나면 최종 창고 위치로 이동
             if (warehouseRouteIndex < path.WarehouseRouteCount)
             {
                 MoveToNextWarehousePoint();
@@ -350,19 +578,19 @@ public class PartTimer : MonoBehaviour
             return;
         }
 
-        // 창고 도착
         state = WorkState.Depositing;
         depositTimer = 0f;
-        UpdateAnimation(0f);
+
+        UpdateAnimation(false);
     }
 
-    /// <summary>
-    /// 등짐에 든 자원을 전부 창고에 넣는다.
-    /// 창고가 가득 차면 들어갈 수 있을 때까지 기다린다.
-    /// </summary>
+    // =========================================
+    // 창고 납품
+    // =========================================
+
     void UpdateDepositing()
     {
-        UpdateAnimation(0f);
+        UpdateAnimation(false);
 
         if (backpack.IsEmpty)
         {
@@ -382,30 +610,23 @@ public class PartTimer : MonoBehaviour
         if (storehouse == null)
             return;
 
-        ResourceType resource = backpack.Resource;
+        if (storehouse.TryAdd(backpack.Resource))
+            backpack.TryTake(backpack.Resource);
 
-        // 창고에 넣을 수 있을 때만 등짐에서 제거한다.
-        if (storehouse.TryAdd(resource))
-        {
-            backpack.TryTake(resource);
-        }
-
-        // 전부 납품했다면 작업 구역으로 복귀한다.
         if (backpack.IsEmpty)
             StartReturningToWorkArea();
     }
 
-    /// <summary>
-    /// 창고에서 작업 구역으로 돌아가는 경로를 시작한다.
-    /// </summary>
+    // =========================================
+    // 작업 구역 복귀
+    // =========================================
+
     void StartReturningToWorkArea()
     {
         state = WorkState.ReturningToWorkArea;
-        hasDestination = false;
 
         warehouseRouteIndex = path.WarehouseRouteCount - 1;
 
-        // 경유 지점이 없다면 바로 작업 구역으로 복귀
         if (warehouseRouteIndex < 0)
         {
             BeginWorking();
@@ -415,28 +636,26 @@ public class PartTimer : MonoBehaviour
         MoveToReturnPoint();
     }
 
-    /// <summary>
-    /// 창고 경유 지점을 역순으로 설정한다.
-    /// </summary>
     void MoveToReturnPoint()
     {
-        Transform point = path.GetWarehouseRoutePoint(warehouseRouteIndex);
+        while (warehouseRouteIndex >= 0)
+        {
+            Transform point =
+                path.GetWarehouseRoutePoint(warehouseRouteIndex);
 
-        if (point != null)
-        {
-            destination = point.position;
-            hasDestination = true;
-        }
-        else
-        {
+            if (point != null)
+            {
+                destination = point.position;
+                hasDestination = true;
+                return;
+            }
+
             warehouseRouteIndex--;
-            MoveToReturnPoint();
         }
+
+        BeginWorking();
     }
 
-    /// <summary>
-    /// 경유 지점을 역순으로 지나 작업 구역으로 복귀한다.
-    /// </summary>
     void UpdateReturningToWorkArea()
     {
         if (!hasDestination)
@@ -453,18 +672,15 @@ public class PartTimer : MonoBehaviour
         warehouseRouteIndex--;
 
         if (warehouseRouteIndex >= 0)
-        {
             MoveToReturnPoint();
-        }
         else
-        {
             BeginWorking();
-        }
     }
 
-    /// <summary>
-    /// 목적지 방향으로 회전하며 이동한다.
-    /// </summary>
+    // =========================================
+    // 이동
+    // =========================================
+
     void MoveTo(Vector3 target)
     {
         Vector3 flatTarget = target;
@@ -475,12 +691,12 @@ public class PartTimer : MonoBehaviour
 
         if (direction.sqrMagnitude <= 0.001f)
         {
-            UpdateAnimation(0f);
+            UpdateAnimation(false);
             return;
         }
 
         Quaternion targetRotation =
-            Quaternion.LookRotation(direction.normalized, Vector3.up);
+            Quaternion.LookRotation(direction.normalized);
 
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
@@ -494,7 +710,7 @@ public class PartTimer : MonoBehaviour
             moveSpeed * Time.deltaTime
         );
 
-        UpdateAnimation(moveSpeed);
+        UpdateAnimation(true);
     }
 
     bool IsArrived(Vector3 target)
@@ -508,55 +724,55 @@ public class PartTimer : MonoBehaviour
         return Vector3.Distance(a, b) <= arriveDistance;
     }
 
-    void UpdateCarryAnimation()
+    // =========================================
+    // 애니메이션
+    // =========================================
+
+    void FindAnimatorParameters()
     {
-        if (!useCarryAnimation || backpack == null)
+        if (animator == null ||
+            animator.runtimeAnimatorController == null)
             return;
 
-        if (animator != null &&
-            animator.isActiveAndEnabled &&
-            animator.runtimeAnimatorController != null &&
-            HasParameter(carryHash, AnimatorControllerParameterType.Bool))
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
         {
-            animator.SetBool(carryHash, !backpack.IsEmpty);
+            if (parameter.nameHash == moveHash &&
+                parameter.type == AnimatorControllerParameterType.Float)
+                hasMoveParameter = true;
+
+            if (parameter.nameHash == stateHash &&
+                parameter.type == AnimatorControllerParameterType.Float)
+                hasStateParameter = true;
         }
     }
 
-    void UpdateAnimation(float speed)
+    void UpdateAnimation(bool isMoving)
     {
         if (animator == null ||
             !animator.isActiveAndEnabled ||
             animator.runtimeAnimatorController == null)
             return;
 
-        if (HasParameter(speedHash, AnimatorControllerParameterType.Float))
+        if (hasMoveParameter)
         {
-            animator.SetFloat(
-                speedHash,
-                speed,
-                animDamp,
-                Time.deltaTime
-            );
+            animator.SetFloat(moveHash, isMoving ? 1.5f : 0f);
         }
 
-        if (HasParameter(animSpeedHash, AnimatorControllerParameterType.Float))
-        {
-            animator.SetFloat(animSpeedHash, speed > 0f ? 1f : 0f);
-        }
+        if (hasStateParameter)
+            animator.SetFloat(stateHash, 0f);
     }
 
-    bool HasParameter(
-        int hash,
-        AnimatorControllerParameterType parameterType)
-    {
-        foreach (AnimatorControllerParameter parameter in animator.parameters)
-        {
-            if (parameter.nameHash == hash &&
-                parameter.type == parameterType)
-                return true;
-        }
+    // =========================================
+    // 에디터
+    // =========================================
 
-        return false;
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(transform.position, gatherRadius);
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, huntRange);
     }
 
     void OnValidate()
@@ -566,7 +782,9 @@ public class PartTimer : MonoBehaviour
         turnSpeed = Mathf.Max(0f, turnSpeed);
         gatherRadius = Mathf.Max(0.1f, gatherRadius);
         gatherInterval = Mathf.Max(0.05f, gatherInterval);
+        huntRange = Mathf.Max(0.1f, huntRange);
+        attackInterval = Mathf.Max(0.05f, attackInterval);
+        attackDamage = Mathf.Max(1, attackDamage);
         depositInterval = Mathf.Max(0.01f, depositInterval);
-        animDamp = Mathf.Max(0f, animDamp);
     }
 }
