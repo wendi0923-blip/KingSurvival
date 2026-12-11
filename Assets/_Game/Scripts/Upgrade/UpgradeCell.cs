@@ -190,8 +190,9 @@ public class UpgradeCell : MonoBehaviour
                 ApplyTurret(slot);
                 return; // 포탑 건설 소리는 FacilityManager 이벤트로 난다
 
-            case PlayerStatUpgradeData ply:
-                ApplyPlayerStat(ply);
+            case PlayerBundleUpgradeData boss:
+                ApplyPlayerStats(boss.MoveSpeedAt(Level), boss.BackpackRatioAt(Level), boss.ShotDamageAt(Level),
+                    boss.ShotIntervalAt(Level), boss.MaxHealthAt(Level));
                 break;
         }
 
@@ -229,27 +230,20 @@ public class UpgradeCell : MonoBehaviour
             turret.SetStats(slot.stats.DamageAt(Level), slot.stats.AttackIntervalAt(Level), slot.stats.RangeAt(Level));
     }
 
-    void ApplyPlayerStat(PlayerStatUpgradeData ply)
+    /// <summary>사장 스탯 다섯 개를 한 번에 넣는다 (이동 · 등짐 · 샷건 · 체력).</summary>
+    void ApplyPlayerStats(float moveSpeed, float backpackRatio, float shotDamage, float shotInterval, int maxHealth)
     {
-        float v = ply.ValueAt(Level);
-        switch (ply.stat)
+        if (lordMovement != null) lordMovement.MoveSpeed = moveSpeed; else Missing("LordMovement");
+        if (backpack != null) backpack.StorageRatio = backpackRatio; else Missing("Backpack");
+
+        if (lordShotgun != null)
         {
-            case PlayerStatType.moveSpeed:
-                if (lordMovement != null) lordMovement.MoveSpeed = v; else Missing("LordMovement");
-                break;
-            case PlayerStatType.backpackRatio:
-                if (backpack != null) backpack.StorageRatio = v; else Missing("Backpack");
-                break;
-            case PlayerStatType.shotDamage:
-                if (lordShotgun != null) lordShotgun.Damage = v; else Missing("LordShotgun");
-                break;
-            case PlayerStatType.shotInterval:
-                if (lordShotgun != null) lordShotgun.FireInterval = v; else Missing("LordShotgun");
-                break;
-            case PlayerStatType.maxHealth:
-                if (lordHealth != null) lordHealth.SetMaxHealth(Mathf.RoundToInt(v)); else Missing("LordHealth");
-                break;
+            lordShotgun.Damage = shotDamage;
+            lordShotgun.FireInterval = shotInterval;
         }
+        else Missing("LordShotgun");
+
+        if (lordHealth != null) lordHealth.SetMaxHealth(maxHealth); else Missing("LordHealth");
     }
 
     void Missing(string what) =>
@@ -268,7 +262,9 @@ public class UpgradeCell : MonoBehaviour
         }
 
         Vector3 world = transform.position + Vector3.up * labelHeight;
-        string text = $"{Title} Lv{Level}\n골드 {Remaining}";
+        string text = data is PlayerBundleUpgradeData boss
+            ? $"{Title} Lv{Level} {boss.BundleNameAt(Level)}\n다음: {boss.BundleNameAt(Level + 1)}\n골드 {Remaining}"
+            : $"{Title} Lv{Level}\n골드 {Remaining}";
 
         float bottom = DebugWorldGui.Label(this, world, text, labelFont, labelFontSize);
 
