@@ -147,30 +147,26 @@ public class PartTimerHireCell : MonoBehaviour
         }
     }
 
+    // 골드를 넣는 동안 업그레이드 칸과 같은 지불 소리를 낸다.
+    void UpdatePaySound()
+    {
+        bool on = !isHired && Time.time < payingUntil;
+
+        if (on == paySoundOn)
+            return;
+
+        paySoundOn = on;
+
+        if (SFXManager.Instance != null)
+            SFXManager.Instance.SetUpgradePaying(on);
+    }
+
     bool Contains(Vector3 world)
     {
         Vector3 local = transform.InverseTransformPoint(world);
 
         return Mathf.Abs(local.x) <= areaSize.x * 0.5f &&
                Mathf.Abs(local.z) <= areaSize.y * 0.5f;
-    }
-
-    /// <summary>
-    /// 업그레이드 발판과 동일한 결제 효과음 처리
-    /// </summary>
-    void UpdatePaySound()
-    {
-        bool shouldPlay =
-            !isHired &&
-            Time.time < payingUntil;
-
-        if (shouldPlay == paySoundOn)
-            return;
-
-        paySoundOn = shouldPlay;
-
-        if (SFXManager.Instance != null)
-            SFXManager.Instance.SetUpgradePaying(shouldPlay);
     }
 
     /// <summary>
@@ -204,6 +200,10 @@ public class PartTimerHireCell : MonoBehaviour
         // 결제 효과음 정리
         payingUntil = 0f;
         UpdatePaySound();
+
+        // 업그레이드 완료와 같은 소리
+        if (SFXManager.Instance != null)
+            SFXManager.Instance.PlayScarecrowBuildSFX();
 
         // 치킨 팝 이펙트 재사용
         if (playHireEffect)

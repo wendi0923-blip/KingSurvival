@@ -76,6 +76,7 @@ public class ResultPopup : MonoBehaviour
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        DebugWorldGui.SetVisible(true);
         if (GameStateManager.Instance != null) GameStateManager.Instance.StateChanged -= OnStateChanged;
     }
 
@@ -122,6 +123,7 @@ public class ResultPopup : MonoBehaviour
 
         if (continueButton != null) continueButton.interactable = true;
         if (root != null) root.SetActive(true);
+        DebugWorldGui.SetVisible(false); // 월드 라벨(검은 말풍선)이 팝업을 가리지 않게
         if (popRoutine != null) StopCoroutine(popRoutine);
         popRoutine = StartCoroutine(Pop());
     }
@@ -129,6 +131,7 @@ public class ResultPopup : MonoBehaviour
     void Hide()
     {
         if (root != null) root.SetActive(false);
+        DebugWorldGui.SetVisible(true);
     }
 
     void OnContinue()

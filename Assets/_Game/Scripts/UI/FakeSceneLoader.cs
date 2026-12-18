@@ -39,7 +39,7 @@ public class FakeSceneLoader : MonoBehaviour
 
     [Header("페이크 로딩")]
     [Tooltip("로딩 바가 다 차는 데 걸리는 시간(초)")]
-    [SerializeField] private float fakeLoadDuration = 2.5f;
+    [SerializeField] private float fakeLoadDuration = 3f;
     [Tooltip("진행률 곡선 (가로: 시간 0~1, 세로: 진행률 0~1)")]
     [SerializeField] private AnimationCurve progressCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
     [Tooltip("100%를 보여준 뒤 넘어가기 전 잠깐 멈추는 시간(초)")]
@@ -94,11 +94,15 @@ public class FakeSceneLoader : MonoBehaviour
         AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
         op.allowSceneActivation = false;
 
+        // 씬이 막 열린 첫 프레임은 시간이 크게 튀므로 한 프레임 쉬고 시작한다
+        yield return null;
+
         float t = 0f;
         // 페이크 시간이 끝나고, 실제 로드도 끝날 때까지(progress 0.9 = 활성화 대기) 기다린다.
         while (t < fakeLoadDuration || op.progress < 0.9f)
         {
-            t += Time.unscaledDeltaTime;
+            // 프레임이 끊겨도 진행률이 건너뛰지 않게 한 프레임 최대 0.05초만 진행
+            t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             float shown = progressCurve.Evaluate(Mathf.Clamp01(t / Mathf.Max(0.01f, fakeLoadDuration)));
             if (op.progress < 0.9f) shown = Mathf.Min(shown, 0.99f);
             SetProgress(shown);

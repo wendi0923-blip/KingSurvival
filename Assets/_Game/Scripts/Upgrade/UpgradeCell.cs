@@ -303,8 +303,8 @@ public class UpgradeCell : MonoBehaviour
                 ApplyTurret(slot);
                 return;
 
-            case PlayerStatUpgradeData ply:
-                ApplyPlayerStat(ply);
+            case PlayerBundleUpgradeData bundle:
+                ApplyPlayerBundle(bundle);
                 break;
         }
 
@@ -375,50 +375,35 @@ public class UpgradeCell : MonoBehaviour
     }
 
     // -------------------------
-    // 플레이어 능력치 업그레이드
+    // 사장 강화 (PLY-BOSS): 단계마다 스탯 묶음을 한 번에 적용
     // -------------------------
 
-    void ApplyPlayerStat(PlayerStatUpgradeData ply)
+    void ApplyPlayerBundle(PlayerBundleUpgradeData bundle)
     {
-        float value = ply.ValueAt(Level);
+        if (lordMovement != null)
+            lordMovement.MoveSpeed = bundle.MoveSpeedAt(Level);
+        else
+            Missing("LordMovement");
 
-        switch (ply.stat)
+        if (backpack != null)
+            backpack.StorageRatio = bundle.BackpackRatioAt(Level);
+        else
+            Missing("Backpack");
+
+        if (lordShotgun != null)
         {
-            case PlayerStatType.moveSpeed:
-                if (lordMovement != null)
-                    lordMovement.MoveSpeed = value;
-                else
-                    Missing("LordMovement");
-                break;
-
-            case PlayerStatType.backpackRatio:
-                if (backpack != null)
-                    backpack.StorageRatio = value;
-                else
-                    Missing("Backpack");
-                break;
-
-            case PlayerStatType.shotDamage:
-                if (lordShotgun != null)
-                    lordShotgun.Damage = value;
-                else
-                    Missing("LordShotgun");
-                break;
-
-            case PlayerStatType.shotInterval:
-                if (lordShotgun != null)
-                    lordShotgun.FireInterval = value;
-                else
-                    Missing("LordShotgun");
-                break;
-
-            case PlayerStatType.maxHealth:
-                if (lordHealth != null)
-                    lordHealth.SetMaxHealth(Mathf.RoundToInt(value));
-                else
-                    Missing("LordHealth");
-                break;
+            lordShotgun.Damage = bundle.ShotDamageAt(Level);
+            lordShotgun.FireInterval = bundle.ShotIntervalAt(Level);
         }
+        else
+        {
+            Missing("LordShotgun");
+        }
+
+        if (lordHealth != null)
+            lordHealth.SetMaxHealth(bundle.MaxHealthAt(Level));
+        else
+            Missing("LordHealth");
     }
 
     void Missing(string what)

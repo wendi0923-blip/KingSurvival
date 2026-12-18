@@ -44,6 +44,17 @@ public class GameHud : MonoBehaviour
     [SerializeField] private GameObject raidBannerGroup;
     [SerializeField] private TMP_Text raidBannerText;
     [SerializeField] private float raidBannerTime = 2f;
+    [Tooltip("급습 배너가 튀어나오는 시간 (0이면 효과 없음)")]
+    [SerializeField] private float raidBannerPopTime = 0.25f;
+
+    [Header("판매점 피격 경고 (급습 중 판매점이 맞을 때만 표시)")]
+    [SerializeField] private GameObject shopAttackGroup;
+    [Tooltip("마지막으로 맞은 뒤 경고를 유지하는 시간 (초)")]
+    [SerializeField] private float shopAttackHoldTime = 1.5f;
+    [Tooltip("깜빡임 속도 (0이면 깜빡이지 않음)")]
+    [SerializeField] private float shopAttackBlinkSpeed = 8f;
+    [Range(0f, 1f)]
+    [SerializeField] private float shopAttackMinAlpha = 0.55f;
 
     [Header("경찰 방향 (화면 밖 경찰 수)")]
     [SerializeField] private EdgeIndicator left;
@@ -77,6 +88,9 @@ public class GameHud : MonoBehaviour
     private Camera cam;
     private bool wasRaiding;
     private float bannerTimer;
+    private float shopAttackTimer;
+    private int lastShopHealth = -1;
+    private CanvasGroup shopAttackCanvas;
     private float indicatorTimer;
     private bool paused;
     private readonly int[] sideCount = new int[4];
@@ -98,6 +112,13 @@ public class GameHud : MonoBehaviour
         if (pauseButton != null) pauseButton.onClick.AddListener(() => SetPaused(!paused));
         if (pauseOverlay != null) pauseOverlay.SetActive(false);
         if (debugPanel != null) debugPanel.SetActive(debugPanelVisibleOnStart);
+        if (shopAttackGroup != null)
+        {
+            shopAttackCanvas = shopAttackGroup.GetComponent<CanvasGroup>();
+            if (shopAttackCanvas == null) shopAttackCanvas = shopAttackGroup.AddComponent<CanvasGroup>();
+            shopAttackCanvas.blocksRaycasts = false;
+            shopAttackGroup.SetActive(false);
+        }
     }
 
     void Update()
@@ -126,6 +147,13 @@ public class GameHud : MonoBehaviour
         bannerTimer -= Time.deltaTime;
         SetActive(raidBannerGroup, raiding && bannerTimer > 0f);
         if (raidBannerText != null) raidBannerText.text = $"{round}차 급습";
+        if (raidBannerGroup != null && raidBannerGroup.activeSelf && raidBannerPopTime > 0f)
+        {
+            float t = Mathf.Clamp01((raidBannerTime - bannerTimer) / raidBannerPopTime);
+            raidBannerGroup.transform.localScale = Vector3.one * Mathf.LerpUnclamped(0.5f, 1f, EaseOutBack(t));
+        }
+
+        UpdateShopAttack(raiding);
 
         indicatorTimer -= Time.deltaTime;
         if (indicatorTimer <= 0f)
@@ -205,6 +233,34 @@ public class GameHud : MonoBehaviour
         if (vertical) pos.y = t * parent.rect.height;
         else pos.x = t * parent.rect.width;
         ind.root.anchoredPosition = pos;
+    }
+
+    /// <summary>급습 중 판매점 체력이 줄면 경고를 띄우고, 마지막 피격 후 shopAttackHoldTime 동안 깜빡이며 유지한다.</summary>
+    void UpdateShopAttack(bool raiding)
+    {
+        int hp = salesShop != null ? salesShop.Health : -1;
+        if (raiding && lastShopHealth >= 0 && hp >= 0 && hp < lastShopHealth) shopAttackTimer = shopAttackHoldTime;
+        lastShopHealth = hp;
+
+        if (raiding) shopAttackTimer -= Time.deltaTime;
+        else shopAttackTimer = 0f;
+
+        bool show = shopAttackTimer > 0f;
+        SetActive(shopAttackGroup, show);
+        if (show && shopAttackCanvas != null)
+        {
+            shopAttackCanvas.alpha = shopAttackBlinkSpeed > 0f
+                ? Mathf.Lerp(shopAttackMinAlpha, 1f, 0.5f + 0.5f * Mathf.Cos(Time.time * shopAttackBlinkSpeed))
+                : 1f;
+        }
+    }
+
+    static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        float u = t - 1f;
+        return 1f + c3 * u * u * u + c1 * u * u;
     }
 
     void SetPaused(bool value)

@@ -15,6 +15,17 @@ public static class DebugWorldGui
     }
 
     private static Canvas canvas;
+    private static bool visible = true;
+
+    /// <summary>월드 라벨·바가 보이는지 (결과 팝업이 떠 있으면 false)</summary>
+    public static bool Visible => visible;
+
+    /// <summary>월드 라벨·바 전체를 보이거나 숨긴다. 결과 팝업이 뜰 때 숨긴다.</summary>
+    public static void SetVisible(bool value)
+    {
+        visible = value;
+        if (canvas != null) canvas.enabled = value;
+    }
     private static RectTransform canvasRect;
 
     private static readonly Dictionary<int, LabelView> labels = new();
@@ -29,6 +40,7 @@ public static class DebugWorldGui
         canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        canvas.enabled = visible;
 
         canvasRect = canvasObject.GetComponent<RectTransform>();
 
@@ -384,6 +396,8 @@ public static class DebugWorldGui
         float t,
         Color fill)
     {
+        if (!visible) return;
+
         Rect background = new Rect(
             center.x - size.x * 0.5f,
             center.y - size.y * 0.5f,
